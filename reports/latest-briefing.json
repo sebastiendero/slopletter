@@ -1,0 +1,737 @@
+{
+  "date": "2026-12-16",
+  "generated_at": "2026-12-16T21:07:09+01:00",
+  "edition_time": "06:00",
+  "morning_signal": null,
+  "breakouts_and_startups": [
+    {
+      "topic": "https://github.com/walidboulanouar/freefall",
+      "links": {
+        "github": "https://github.com/walidboulanouar/freefall",
+        "github_emerging": "https://github.com/walidboulanouar/freefall"
+      },
+      "first": 1797445289,
+      "latest": 1797293015,
+      "priority": 2,
+      "title": "walidboulanouar/freefall",
+      "body": "The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.",
+      "score": 14,
+      "is_startup": false,
+      "switching": true,
+      "repo_created": 1797293015,
+      "meta": {
+        "stars": 17279,
+        "language": "Python"
+      },
+      "signal": "Breakout",
+      "mentions": 0,
+      "delta": null,
+      "stars": 17280,
+      "reason": "17,280 stars · 3,091 forks · No daily comparison yet · Created within 7 days · Release v0.2.0 · 12 linked authors in 49 sampled commits this week",
+      "release_url": "https://github.com/walidboulanouar/freefall/releases/tag/v0.2.0",
+      "activity": "",
+      "observed": "16 Dec 20:07 UTC",
+      "qualified": true,
+      "forks": 3091,
+      "age_days": 1,
+      "contributors": 12,
+      "commits": 49,
+      "source_families": [
+        "github"
+      ],
+      "level_reason": "General technical topic without a clear skill indicator",
+      "level": "practitioner",
+      "maturity": "established",
+      "hype_score": 50,
+      "substance_score": 85,
+      "verdict": "established_mover",
+      "compound_signals": [
+        "switching_chatter"
+      ],
+      "confrontation_note": "GitHub · 17,280★ · switching discussed · recent release · 12 contributors. No independent coverage yet."
+    },
+    {
+      "topic": "https://github.com/future-agi/omega",
+      "links": {
+        "github": "https://github.com/future-agi/omega",
+        "github_emerging": "https://github.com/future-agi/omega"
+      },
+      "first": 1797445289,
+      "latest": 1796887496,
+      "priority": 2,
+      "title": "future-agi/omega",
+      "body": "Next-generation open-source framework for long-running, self-improving autonomous AI agents and agent teams (Apache-2.0)",
+      "score": 11,
+      "is_startup": false,
+      "switching": false,
+      "repo_created": 1796887496,
+      "meta": {
+        "stars": 1427,
+        "language": "TypeScript"
+      },
+      "signal": "Breakout",
+      "mentions": 0,
+      "delta": null,
+      "stars": 1427,
+      "reason": "1,427 stars · 52 forks · No daily comparison yet · Created within 7 days · Release v1.4.1 · 3 linked authors in 100 sampled commits this week",
+      "release_url": "https://github.com/future-agi/omega/releases/tag/v1.4.1",
+      "activity": "",
+      "observed": "16 Dec 20:07 UTC",
+      "qualified": true,
+      "forks": 52,
+      "age_days": 6,
+      "contributors": 3,
+      "commits": 100,
+      "source_families": [
+        "github"
+      ],
+      "level_reason": "Developer tooling or integration workflow",
+      "level": "practitioner",
+      "maturity": "emerging",
+      "hype_score": 50,
+      "substance_score": 70,
+      "verdict": "under_the_radar",
+      "compound_signals": [],
+      "confrontation_note": "GitHub · 1,427★ · recent release · 3 contributors. No independent coverage yet."
+    },
+    {
+      "topic": "https://github.com/warpdotdev/open-factory-spec",
+      "links": {
+        "github": "https://github.com/warpdotdev/open-factory-spec"
+      },
+      "first": 1797445289,
+      "latest": 1796854328,
+      "priority": 2,
+      "title": "warpdotdev/open-factory-spec",
+      "body": "Open Factory Spec is an open, declarative specification for building software factories.",
+      "score": 8,
+      "is_startup": false,
+      "switching": false,
+      "signal": "Breakout",
+      "mentions": 0,
+      "delta": null,
+      "stars": 1465,
+      "reason": "1,465 stars · 102 forks · No daily comparison yet · Created within 7 days · 3 linked authors in 4 sampled commits this week",
+      "release_url": "",
+      "activity": "",
+      "observed": "16 Dec 20:07 UTC",
+      "qualified": true,
+      "forks": 102,
+      "age_days": 6,
+      "contributors": 3,
+      "commits": 4,
+      "source_families": [
+        "github"
+      ],
+      "level_reason": "General technical topic without a clear skill indicator",
+      "level": "practitioner",
+      "maturity": "emerging",
+      "hype_score": 50,
+      "substance_score": 39,
+      "verdict": "hype_watch",
+      "compound_signals": [],
+      "confrontation_note": "GitHub · 1,465★ · 3 contributors. No independent coverage yet."
+    },
+    {
+      "topic": "https://github.com/agentjams/agentjam",
+      "title": "Launch HN: AgentJam (YC W25) – Allow your agent to speak to any agent on the web",
+      "body": "Allow your agent to speak to any agent on the web",
+      "first": 1797451629,
+      "latest": 1797451629,
+      "score": 83,
+      "priority": -1,
+      "links": {
+        "launch_hn": "https://news.ycombinator.com/item?id=50891739"
+      },
+      "is_startup": true,
+      "meta": {
+        "site": "https://agentjam.com",
+        "repo_url": "https://github.com/AgentJams/agentjam"
+      },
+      "switching": false,
+      "aliases": [
+        "AgentJam"
+      ],
+      "signal": "Unchecked",
+      "mentions": 1,
+      "delta": null,
+      "stars": null,
+      "reason": "",
+      "release_url": "",
+      "activity": "",
+      "qualified": false,
+      "forks": null,
+      "age_days": null,
+      "contributors": null,
+      "commits": null,
+      "source_families": [
+        "github",
+        "hn"
+      ],
+      "level_reason": "General technical topic without a clear skill indicator",
+      "level": "practitioner",
+      "maturity": "emerging",
+      "hype_score": 20,
+      "substance_score": 32,
+      "verdict": "under_the_radar",
+      "compound_signals": [],
+      "confrontation_note": "GitHub, HN. Multiple sources, adoption still unverified."
+    },
+    {
+      "topic": "https://github.com/pandra-io/pandra",
+      "title": "Show HN: Pandra – Declarative, portable, and reproducible AI agents",
+      "body": "Declarative, portable, and reproducible AI agents",
+      "first": 1797451629,
+      "latest": 1797451629,
+      "score": 5,
+      "priority": -1,
+      "links": {
+        "launch_hn": "https://news.ycombinator.com/item?id=50854743"
+      },
+      "is_startup": true,
+      "meta": {
+        "site": "https://github.com/pandra-io/pandra",
+        "repo_url": "https://github.com/pandra-io/pandra"
+      },
+      "switching": false,
+      "aliases": [
+        "Pandra"
+      ],
+      "signal": "Unchecked",
+      "mentions": 1,
+      "delta": null,
+      "stars": null,
+      "reason": "",
+      "release_url": "",
+      "activity": "",
+      "qualified": false,
+      "forks": null,
+      "age_days": null,
+      "contributors": null,
+      "commits": null,
+      "source_families": [
+        "github",
+        "hn"
+      ],
+      "level_reason": "General technical topic without a clear skill indicator",
+      "level": "practitioner",
+      "maturity": "emerging",
+      "hype_score": 20,
+      "substance_score": 32,
+      "verdict": "under_the_radar",
+      "compound_signals": [],
+      "confrontation_note": "GitHub, HN. Multiple sources, adoption still unverified."
+    }
+  ],
+  "osint_confrontation": [
+    {
+      "topic": "https://github.com/haochen-luo/pitch-rope",
+      "links": {
+        "arxiv": "https://arxiv.org/abs/2612.25128v1"
+      },
+      "first": 1797445289,
+      "latest": 1797360964,
+      "priority": 1,
+      "title": "Hearing Notes, Missing Melodies: Why Frontier Audio Models Need Relational Pitch Geometry",
+      "body": "",
+      "score": 6,
+      "is_startup": false,
+      "switching": false,
+      "meta": {
+        "paper_has_code": true,
+        "code_urls": [
+          "https://github.com/Haochen-Luo/pitch-rope"
+        ]
+      },
+      "signal": "Unchecked",
+      "mentions": 0,
+      "delta": null,
+      "stars": null,
+      "reason": "",
+      "release_url": "",
+      "activity": "",
+      "qualified": false,
+      "forks": null,
+      "age_days": null,
+      "contributors": null,
+      "commits": null,
+      "source_families": [
+        "arxiv",
+        "github"
+      ],
+      "level_reason": "Research or low-level model engineering",
+      "level": "advanced",
+      "maturity": "emerging",
+      "hype_score": 0,
+      "substance_score": 32,
+      "verdict": "under_the_radar",
+      "compound_signals": [
+        "paper_to_code"
+      ],
+      "confrontation_note": "arXiv, GitHub. The paper links to an implementation."
+    },
+    {
+      "topic": "https://github.com/getminibrain/minibrain",
+      "links": {
+        "reddit": "https://www.reddit.com/r/LocalLLaMA/comments/1yme52o/minibrain_train_evaluate_and_run_your_own_ai"
+      },
+      "first": 1797445289,
+      "latest": 1797439358,
+      "priority": 0,
+      "title": "minibrain: Train, evaluate and run your own AI models (Apache-2.0)",
+      "body": "Disclosure: I'm the author.\n\nminibrain (https://github.com/getminibrain/minibrain) is an open-source (Apache-2.0) platform for the full fine-tuning / post-training loop of open models (Data -> Baseline Eval -> Training -> Eval -> Serve).\n\nIt supports fine-tuning open models of any size (LoRA, QLoRA, full, DPO, GRPO) and serving via SGLang, vLLM, MLX, transformers, or llama.cpp.\n\nIt has a web UI, runs offline on one machine or deploys across GPU pools.\n\nYou can try it with one command:\n$ curl -LsSf https://getminibrain.com/install.sh | sh\nAfter install, you can also run the check command to see what fits your hardware:\n$ minibrain check\nDocs at: https://getminibrain.com/docs\n\nOr if you're interested to see how it works: https://getminibrain.com/docs/reference/architecture\n\nAlso, in case you're looking to migrate off OpenAI fine-tuning (which ended yesterday), there is a migration guide here: https://getminibrain.com/migrate/openai\n\nWould love to hear what you think or what's missing fo…",
+      "score": 9,
+      "is_startup": false,
+      "switching": true,
+      "signal": "Watch",
+      "mentions": 1,
+      "delta": null,
+      "stars": 1,
+      "reason": "1 stars · 0 forks · No daily comparison yet · 1 community feed",
+      "release_url": "",
+      "activity": "",
+      "observed": "16 Dec 19:32 UTC",
+      "qualified": false,
+      "forks": 0,
+      "age_days": 48,
+      "contributors": null,
+      "commits": null,
+      "source_families": [
+        "github",
+        "reddit"
+      ],
+      "level_reason": "Research or low-level model engineering",
+      "level": "advanced",
+      "maturity": "emerging",
+      "hype_score": 20,
+      "substance_score": 32,
+      "verdict": "under_the_radar",
+      "compound_signals": [
+        "switching_chatter"
+      ],
+      "confrontation_note": "GitHub, Reddit · 1★ · switching discussed. Multiple sources, adoption still unverified."
+    },
+    {
+      "topic": "https://github.com/agentjams/agentjam",
+      "title": "Launch HN: AgentJam (YC W25) – Allow your agent to speak to any agent on the web",
+      "body": "Allow your agent to speak to any agent on the web",
+      "first": 1797451629,
+      "latest": 1797451629,
+      "score": 83,
+      "priority": -1,
+      "links": {
+        "launch_hn": "https://news.ycombinator.com/item?id=50891739"
+      },
+      "is_startup": true,
+      "meta": {
+        "site": "https://agentjam.com",
+        "repo_url": "https://github.com/AgentJams/agentjam"
+      },
+      "switching": false,
+      "aliases": [
+        "AgentJam"
+      ],
+      "signal": "Unchecked",
+      "mentions": 1,
+      "delta": null,
+      "stars": null,
+      "reason": "",
+      "release_url": "",
+      "activity": "",
+      "qualified": false,
+      "forks": null,
+      "age_days": null,
+      "contributors": null,
+      "commits": null,
+      "source_families": [
+        "github",
+        "hn"
+      ],
+      "level_reason": "General technical topic without a clear skill indicator",
+      "level": "practitioner",
+      "maturity": "emerging",
+      "hype_score": 20,
+      "substance_score": 32,
+      "verdict": "under_the_radar",
+      "compound_signals": [],
+      "confrontation_note": "GitHub, HN. Multiple sources, adoption still unverified."
+    }
+  ],
+  "by_level": {
+    "beginner": [
+      {
+        "topic": "https://github.com/yazinsai/localgpt",
+        "links": {
+          "hn": "https://news.ycombinator.com/item?id=50914919"
+        },
+        "first": 1797445375,
+        "latest": 1797395752,
+        "priority": 1,
+        "title": "Show HN: LocalGPT – a ChatGPT-style iOS/Android app for your own LLM server",
+        "body": "https://github.com/yazinsai/localgpt",
+        "score": 12,
+        "is_startup": false,
+        "switching": false,
+        "signal": "Watch",
+        "mentions": 1,
+        "delta": null,
+        "stars": 35,
+        "reason": "35 stars · 2 forks · No daily comparison yet · 1 community feed",
+        "release_url": "",
+        "activity": "",
+        "observed": "16 Dec 19:32 UTC",
+        "qualified": false,
+        "forks": 2,
+        "age_days": 1,
+        "contributors": null,
+        "commits": null,
+        "source_families": [
+          "github",
+          "hn"
+        ],
+        "level_reason": "Accessible app, interface or starter kit",
+        "level": "beginner",
+        "maturity": "emerging",
+        "hype_score": 21,
+        "substance_score": 32,
+        "verdict": "under_the_radar",
+        "compound_signals": [],
+        "confrontation_note": "GitHub, HN · 35★. Multiple sources, adoption still unverified."
+      },
+      {
+        "topic": "https://github.com/hyunseob/droidpod",
+        "links": {
+          "github": "https://github.com/hyunseob/droidpod"
+        },
+        "first": 1797445289,
+        "latest": 1796872212,
+        "priority": 2,
+        "title": "HyunSeob/droidpod",
+        "body": "Give your AI agent a real phone. Turn a spare Android into a remote MCP server — one APK, no PC, no root.",
+        "score": 8,
+        "is_startup": false,
+        "switching": false,
+        "signal": "Breakout",
+        "mentions": 0,
+        "delta": null,
+        "stars": 449,
+        "reason": "449 stars · 72 forks · No daily comparison yet · Created within 7 days",
+        "release_url": "",
+        "activity": "",
+        "observed": "16 Dec 20:07 UTC",
+        "qualified": true,
+        "forks": 72,
+        "age_days": 6,
+        "contributors": null,
+        "commits": null,
+        "source_families": [
+          "github"
+        ],
+        "level_reason": "Accessible app, interface or starter kit",
+        "level": "beginner",
+        "maturity": "emerging",
+        "hype_score": 17,
+        "substance_score": 20,
+        "verdict": "under_the_radar",
+        "compound_signals": [],
+        "confrontation_note": "GitHub · 449★. No independent coverage yet."
+      },
+      {
+        "topic": "https://github.com/tianyucodings/nanoskydive",
+        "links": {
+          "github": "https://github.com/tianyucodings/nanoskydive"
+        },
+        "first": 1797445289,
+        "latest": 1797373269,
+        "priority": 2,
+        "title": "TianyuCodings/NanoSkydive",
+        "body": "A nano Skydive for macOS and Linux: two off-the-shelf vision models and one tiny loop that drive your desktop, a web page or a robot arm. ~900 lines, no app, no training.",
+        "score": 12,
+        "is_startup": false,
+        "switching": false,
+        "signal": "Breakout",
+        "mentions": 0,
+        "delta": null,
+        "stars": 112,
+        "reason": "112 stars · 5 forks · No daily comparison yet · Created within 7 days",
+        "release_url": "",
+        "activity": "",
+        "observed": "16 Dec 20:07 UTC",
+        "qualified": true,
+        "forks": 5,
+        "age_days": 0,
+        "contributors": null,
+        "commits": null,
+        "source_families": [
+          "github"
+        ],
+        "level_reason": "Accessible app, interface or starter kit",
+        "level": "beginner",
+        "maturity": "emerging",
+        "hype_score": 4,
+        "substance_score": 20,
+        "verdict": "under_the_radar",
+        "compound_signals": [],
+        "confrontation_note": "GitHub · 112★. No independent coverage yet."
+      }
+    ],
+    "practitioner": [
+      {
+        "topic": "https://github.com/walidboulanouar/freefall",
+        "links": {
+          "github": "https://github.com/walidboulanouar/freefall",
+          "github_emerging": "https://github.com/walidboulanouar/freefall"
+        },
+        "first": 1797445289,
+        "latest": 1797293015,
+        "priority": 2,
+        "title": "walidboulanouar/freefall",
+        "body": "The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.",
+        "score": 14,
+        "is_startup": false,
+        "switching": true,
+        "repo_created": 1797293015,
+        "meta": {
+          "stars": 17279,
+          "language": "Python"
+        },
+        "signal": "Breakout",
+        "mentions": 0,
+        "delta": null,
+        "stars": 17280,
+        "reason": "17,280 stars · 3,091 forks · No daily comparison yet · Created within 7 days · Release v0.2.0 · 12 linked authors in 49 sampled commits this week",
+        "release_url": "https://github.com/walidboulanouar/freefall/releases/tag/v0.2.0",
+        "activity": "",
+        "observed": "16 Dec 20:07 UTC",
+        "qualified": true,
+        "forks": 3091,
+        "age_days": 1,
+        "contributors": 12,
+        "commits": 49,
+        "source_families": [
+          "github"
+        ],
+        "level_reason": "General technical topic without a clear skill indicator",
+        "level": "practitioner",
+        "maturity": "established",
+        "hype_score": 50,
+        "substance_score": 85,
+        "verdict": "established_mover",
+        "compound_signals": [
+          "switching_chatter"
+        ],
+        "confrontation_note": "GitHub · 17,280★ · switching discussed · recent release · 12 contributors. No independent coverage yet."
+      },
+      {
+        "topic": "https://github.com/langchain-ai/langchain",
+        "links": {
+          "release": "https://github.com/langchain-ai/langchain"
+        },
+        "first": 1797449550,
+        "latest": 1797292885,
+        "priority": 0,
+        "title": "langchain-ai/langchain langchain==1.7.0",
+        "body": "New stable release",
+        "score": 8,
+        "is_startup": false,
+        "switching": false,
+        "signal": "Release",
+        "mentions": 0,
+        "delta": null,
+        "stars": 150876,
+        "reason": "150,876 stars · 25,315 forks · No daily comparison yet · Release langchain==1.7.0 · 11 linked authors in 43 sampled commits this week",
+        "release_url": "https://github.com/langchain-ai/langchain/releases/tag/langchain%3D%3D1.7.0",
+        "activity": "",
+        "observed": "16 Dec 19:32 UTC",
+        "qualified": true,
+        "forks": 25315,
+        "age_days": 1521,
+        "contributors": 11,
+        "commits": 43,
+        "source_families": [
+          "github"
+        ],
+        "level_reason": "General technical topic without a clear skill indicator",
+        "level": "practitioner",
+        "maturity": "established",
+        "hype_score": 50,
+        "substance_score": 85,
+        "verdict": "established_mover",
+        "compound_signals": [],
+        "confrontation_note": "GitHub · 150,876★ · recent release · 11 contributors. No independent coverage yet."
+      },
+      {
+        "topic": "https://github.com/huggingface/transformers",
+        "links": {
+          "release": "https://github.com/huggingface/transformers"
+        },
+        "first": 1797449550,
+        "latest": 1797003495,
+        "priority": 0,
+        "title": "huggingface/transformers v5.27.1",
+        "body": "New stable release",
+        "score": 5,
+        "is_startup": false,
+        "switching": false,
+        "signal": "Release",
+        "mentions": 0,
+        "delta": null,
+        "stars": 169912,
+        "reason": "169,912 stars · 35,517 forks · No daily comparison yet · Release v5.27.1 · 51 linked authors in 100 sampled commits this week",
+        "release_url": "https://github.com/huggingface/transformers/releases/tag/v5.27.1",
+        "activity": "",
+        "observed": "16 Dec 19:32 UTC",
+        "qualified": true,
+        "forks": 35517,
+        "age_days": 2970,
+        "contributors": 51,
+        "commits": 100,
+        "source_families": [
+          "github"
+        ],
+        "level_reason": "General technical topic without a clear skill indicator",
+        "level": "practitioner",
+        "maturity": "established",
+        "hype_score": 50,
+        "substance_score": 85,
+        "verdict": "established_mover",
+        "compound_signals": [],
+        "confrontation_note": "GitHub · 169,912★ · recent release · 51 contributors. No independent coverage yet."
+      }
+    ],
+    "advanced": [
+      {
+        "topic": "https://github.com/getminibrain/minibrain",
+        "links": {
+          "reddit": "https://www.reddit.com/r/LocalLLaMA/comments/1yme52o/minibrain_train_evaluate_and_run_your_own_ai"
+        },
+        "first": 1797445289,
+        "latest": 1797439358,
+        "priority": 0,
+        "title": "minibrain: Train, evaluate and run your own AI models (Apache-2.0)",
+        "body": "Disclosure: I'm the author.\n\nminibrain (https://github.com/getminibrain/minibrain) is an open-source (Apache-2.0) platform for the full fine-tuning / post-training loop of open models (Data -> Baseline Eval -> Training -> Eval -> Serve).\n\nIt supports fine-tuning open models of any size (LoRA, QLoRA, full, DPO, GRPO) and serving via SGLang, vLLM, MLX, transformers, or llama.cpp.\n\nIt has a web UI, runs offline on one machine or deploys across GPU pools.\n\nYou can try it with one command:\n$ curl -LsSf https://getminibrain.com/install.sh | sh\nAfter install, you can also run the check command to see what fits your hardware:\n$ minibrain check\nDocs at: https://getminibrain.com/docs\n\nOr if you're interested to see how it works: https://getminibrain.com/docs/reference/architecture\n\nAlso, in case you're looking to migrate off OpenAI fine-tuning (which ended yesterday), there is a migration guide here: https://getminibrain.com/migrate/openai\n\nWould love to hear what you think or what's missing fo…",
+        "score": 9,
+        "is_startup": false,
+        "switching": true,
+        "signal": "Watch",
+        "mentions": 1,
+        "delta": null,
+        "stars": 1,
+        "reason": "1 stars · 0 forks · No daily comparison yet · 1 community feed",
+        "release_url": "",
+        "activity": "",
+        "observed": "16 Dec 19:32 UTC",
+        "qualified": false,
+        "forks": 0,
+        "age_days": 48,
+        "contributors": null,
+        "commits": null,
+        "source_families": [
+          "github",
+          "reddit"
+        ],
+        "level_reason": "Research or low-level model engineering",
+        "level": "advanced",
+        "maturity": "emerging",
+        "hype_score": 20,
+        "substance_score": 32,
+        "verdict": "under_the_radar",
+        "compound_signals": [
+          "switching_chatter"
+        ],
+        "confrontation_note": "GitHub, Reddit · 1★ · switching discussed. Multiple sources, adoption still unverified."
+      },
+      {
+        "topic": "https://github.com/haochen-luo/pitch-rope",
+        "links": {
+          "arxiv": "https://arxiv.org/abs/2612.25128v1"
+        },
+        "first": 1797445289,
+        "latest": 1797360964,
+        "priority": 1,
+        "title": "Hearing Notes, Missing Melodies: Why Frontier Audio Models Need Relational Pitch Geometry",
+        "body": "",
+        "score": 6,
+        "is_startup": false,
+        "switching": false,
+        "meta": {
+          "paper_has_code": true,
+          "code_urls": [
+            "https://github.com/Haochen-Luo/pitch-rope"
+          ]
+        },
+        "signal": "Unchecked",
+        "mentions": 0,
+        "delta": null,
+        "stars": null,
+        "reason": "",
+        "release_url": "",
+        "activity": "",
+        "qualified": false,
+        "forks": null,
+        "age_days": null,
+        "contributors": null,
+        "commits": null,
+        "source_families": [
+          "arxiv",
+          "github"
+        ],
+        "level_reason": "Research or low-level model engineering",
+        "level": "advanced",
+        "maturity": "emerging",
+        "hype_score": 0,
+        "substance_score": 32,
+        "verdict": "under_the_radar",
+        "compound_signals": [
+          "paper_to_code"
+        ],
+        "confrontation_note": "arXiv, GitHub. The paper links to an implementation."
+      },
+      {
+        "topic": "https://github.com/abhinand5/parley-voice-agent",
+        "links": {
+          "reddit": "https://www.reddit.com/r/LocalLLaMA/comments/1ymfe1b/got_fish_realtime1mini_fullduplex_s2pro_running"
+        },
+        "first": 1797445289,
+        "latest": 1797442314,
+        "priority": 0,
+        "title": "Got Fish Realtime1-Mini full-duplex + S2-Pro running together on one 32GB GPU with local tools",
+        "body": "Been messing around with local voice setups for a while and figured I'd share where I ended up. My usual setup is Qwen4-35B-A3B in a classic VAD + ASR + TTS pipeline (voice is not my main daily-driver Qwen4 lol), and it already works great. When Fish released Realtime1-Mini I wanted to see if I could fit the whole full-duplex stack (Thinker 35B-A3B, the 4.6B semantic turn detector, and S2-Pro TTS) onto a single 32 GB card without offloading half of it to CPU. It took some quantization work and a small Triton W4A16 kernel for the turn detector, but it fits: ~30.2 / 31.8 GiB VRAM with 64K context on my AMD Radeon AI PRO R9700. I tested the quants on a rented RTX 5090 first. Everything is open if anyone with a 32 GB card (5090 or R9700) wants to poke at it: Repo (UI, bridge, Dockerfiles, launch scripts): https://github.com/abhinand5/parley-voice-agent HF collection (EXL3 4bpw-HQ8 Thinker, INT4-Sparse ATD, Q4_K S2-Pro): https://huggingface.co/collections/abhinand/fish-audio-realtime1-mini…",
+        "score": 9,
+        "is_startup": false,
+        "switching": false,
+        "signal": "Watch",
+        "mentions": 1,
+        "delta": null,
+        "stars": 0,
+        "reason": "0 stars · 0 forks · No daily comparison yet · 1 community feed",
+        "release_url": "",
+        "activity": "",
+        "observed": "16 Dec 19:32 UTC",
+        "qualified": false,
+        "forks": 0,
+        "age_days": 0,
+        "contributors": null,
+        "commits": null,
+        "source_families": [
+          "github",
+          "reddit"
+        ],
+        "level_reason": "Research or low-level model engineering",
+        "level": "advanced",
+        "maturity": "emerging",
+        "hype_score": 20,
+        "substance_score": 32,
+        "verdict": "under_the_radar",
+        "compound_signals": [],
+        "confrontation_note": "GitHub, Reddit · 0★. Multiple sources, adoption still unverified."
+      }
+    ]
+  },
+  "stats": {
+    "scanned_items": 321,
+    "compound_signals": 10,
+    "startups": 70,
+    "confrontations": 36
+  }
+}

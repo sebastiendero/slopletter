@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% macro card(r) %}
+<a class="story" href="{{base}}/stories/{{r.slug}}"><img src="/static/{{r.art}}.svg" class="art" alt=""><span class="tag">{{r.category}} · {{r.level_label}}</span><h3>{{r.title}}</h3></a>
+{% endmacro %}
+{% macro sponsor_box(s) %}
+{% if s %}<aside class="sponsor-slot"><span class="tag">{{t('Partenaire','Partner')}} · {{s.name}}</span><h3>{{s.tagline}}</h3><p>{{s.body}}</p><a class="link" rel="noopener noreferrer sponsored" target="_blank" href="/r/{{s.id}}?c=web">{{s.cta}} ↗</a></aside>{% endif %}
+{% endmacro %}
+{% macro article(r) %}
+<p class="lead">{{r.summary}}</p>
+{% for part in r.body.split('\n\n') %}<p>{{part}}</p>{% endfor %}
+<aside><b>{{t('Le test à faire','What to test')}}</b><p>{{r.test}}</p></aside>
+<a class="source" rel="noopener noreferrer" target="_blank" href="{{r.url}}">{{t('Voir','Explore')}} {{r.project}} ↗</a>
+{% endmacro %}
+{% block content %}
+{% if page=='home' %}
+<section class="hero" id="newsletter">
+<div class="copy">
+<h1>{{t('Toute l’IA.','All the AI.')}}<br><em>{{t('Sans le blabla.','Skip the slop.')}}</em></h1>
+<p>{{t('Chaque matin à 6h : repos en percée, startups YC, confrontations OSINT et outils par niveau — dans votre boîte mail ou branché en MCP sur votre agent.','Every morning at 6 AM: breakout repos, YC startups, OSINT cross-checks, and picks by experience level — in your inbox or wired to your AI agent via MCP.')}} <b>{{t('C’est gratuit.','It’s free.')}}</b></p>
+{{signup()}}
+<a class="link" href="{{base}}/issues/{{issue.id}}">{{t('Lire la dernière édition','Read the latest issue')}}</a> · <a class="link" href="{{base}}/agents">{{t('Brancher en MCP','Connect via MCP')}}</a>
+</div>
+<a class="preview" href="{{base}}/issues/{{issue.id}}" aria-label="{{issue[g.lang]}}"><span class="phone">
+<span class="status">9:41<i></i>••• ▰</span>
+<span class="brand">{% include 'logo.html' %}</span><span class="date">{{issue.published|issue_date}} &nbsp; / &nbsp; {{t('N°','Issue')}} {{'%02d'|format(issue.id)}}</span>
+<img class="art" alt="" src="/static/{{selected[0].art}}.svg"><strong>{{selected[0].title}}</strong><small>{{selected[0].summary}}</small>
+</span></a>
+</section>
+<div class="row"><h2>{{t('À la une','Top stories')}}</h2><a href="{{base}}/issues/{{issue.id}}">{{t('L’édition complète','Full issue')}} ↗</a></div>
+<section class="grid">{% for r in selected[:3] %}{{card(r)}}{% endfor %}</section>
+{{sponsor_box(sponsor)}}
+<div class="row"><h2>{{t('À explorer','More to explore')}}</h2><a href="{{base}}/articles">{{t('Tous les articles','All stories')}} ↗</a></div>
+{% for r in (rows.values()|rejectattr('slug','in',issue.slugs.split(','))|list)[:5] %}<a class="line" href="{{base}}/stories/{{r.slug}}"><span>{{r.category}} · {{r.level_label}}</span><div><h3>{{r.title}}</h3><p>{{r.summary}}</p></div><b>↗</b></a>{% endfor %}
+{% elif page=='articles' %}
+<div class="row"><h1>Articles</h1></div>
+<form class="filter"><input aria-label="{{t('Rechercher','Search')}}" name="q" placeholder="{{t('Rechercher un outil…','Find a tool…')}}" value="{{q}}"><select name="category" aria-label="Category"><option value="">{{t('Toutes catégories','All categories')}}</option>{% for k,v in cats.items() %}<option value="{{k}}" {{'selected' if category==k}}>{{v[en]}}</option>{% endfor %}</select><select name="level" aria-label="{{t('Niveau','Level')}}"><option value="">{{t('Tous niveaux','All levels')}}</option>{% for k,v in levels.items() %}<option value="{{k}}" {{'selected' if level==k}}>{{v[en]}}</option>{% endfor %}</select><button>{{t('Filtrer','Filter')}}</button></form>
+<div class="grid">{% for r in matches %}{{card(r)}}{% else %}<p>{{t('Aucun résultat.','No matches.')}} <a class="link" href="{{base}}/articles">{{t('Effacer les filtres','Clear filters')}}</a></p>{% endfor %}</div>
+{% elif page=='archives' %}
+<div class="row"><h1>Archives</h1></div>
+{% for x in issues %}<a class="line" href="{{base}}/issues/{{x.id}}"><span>{{t('N°','Issue')}} {{'%02d'|format(x.id)}}</span><div><h3>{{x[g.lang]}}</h3><p>{{x.published|issue_date}}</p></div><b>↗</b></a>{% endfor %}
+{% else %}
+<article>
+{% if page=='story' %}
+<a href="{{base}}/articles">{{story.category}}</a> / {{story.level_label}} / {{story.published|issue_date}}
+<h1>{{story.title}}</h1><img class="art" src="/static/{{story.art}}.svg" alt="">{{article(story)}}
+{% if editor %}<p><a href="/desk?edit={{story.slug}}#write">Edit</a></p>{% endif %}
+{% elif page=='issue' %}
+<a href="{{base}}/archives">Archives</a> / {{issue.published|issue_date}}
+<h1>{{issue[g.lang]}}</h1>
+<p>{{t('Notre sélection du matin. Nous confrontons les sources OSINT et distinguons les promesses des essais à mener.','Our morning briefing. We cross-check OSINT sources and separate vendor claims from what to test.')}}</p>
+{{sponsor_box(sponsor)}}
+{% for r in selected %}<section><h2><a href="{{base}}/stories/{{r.slug}}">{{r.title}}</a></h2>{{article(r)}}</section>{% endfor %}
+{% elif page=='agents' %}
+<h1>{{t('Connecter vos agents IA (MCP & GEO)','Connect your AI agents (MCP & GEO)')}}</h1>
+<p>{{t('Pas le temps de tout lire ? Branchez Slop Letter directement sur Claude, Codex, Cursor ou votre agent de veille via MCP, /llms.txt ou notre API JSON.','Short on time? Wire Slop Letter directly into Claude, Codex, Cursor, or your research agent via MCP, /llms.txt, or our read-only JSON API.')}}</p>
+<h2>1. {{t('Serveur MCP (distant ou local)','MCP Server (Remote or Local)')}}</h2>
+<p>{{t('Pour tout utilisateur via uvx (sans base locale) :','For any external user via uvx (zero local DB required):')}}</p>
+<pre class="code-box">{
+  "mcpServers": {
+    "slopletter": {
+      "command": "uvx",
+      "args": ["slopletter-mcp", "--url", "{{request.url_root.rstrip('/')}}"]
+    }
+  }
+}</pre>
+<p>{{t('Ou en local depuis ce dépôt :','Or locally from this checkout:')}}</p>
+<pre class="code-box">{
+  "mcpServers": {
+    "slopletter": {
+      "command": "{{python_path}}",
+      "args": ["{{mcp_path}}"]
+    }
+  }
+}</pre>
+<p>{{t('Outils MCP exposés :','Exposed MCP tools:')}} <code>get_latest_briefing</code>, <code>search_slopletter</code>, <code>get_osint_signals</code>, <code>get_yc_startups</code>, <code>compare_projects</code>.</p>
+<h2>2. {{t('Endpoints GEO & API Agents','GEO & Agent API Endpoints')}}</h2>
+<ul>
+<li><a href="/llms.txt">/llms.txt</a> — {{t('Index structuré pour moteurs IA','Structured index for AI answer engines')}}</li>
+<li><a href="/llms-full.txt">/llms-full.txt</a> — {{t('Digest complet en Markdown','Full Markdown digest for LLM ingestion')}}</li>
+<li><a href="/api/v1/latest?lang={{g.lang}}">/api/v1/latest</a> — {{t('Dernière édition & articles','Latest issue & stories')}}</li>
+<li><a href="/api/v1/signals">/api/v1/signals</a> — {{t('Signaux OSINT & confrontations','OSINT signals & confrontations')}}</li>
+<li><a href="/api/v1/startups">/api/v1/startups</a> — {{t('Radar startups YC & Launch HN','YC & Launch HN startup radar')}}</li>
+<li><a href="/api/v1/briefing?lang={{g.lang}}">/api/v1/briefing</a> — {{t('Briefing quotidien de 6h en JSON','Daily 6 AM briefing in JSON')}}</li>
+</ul>
+{% elif page=='sponsor' %}
+<h1>{{t('Sponsoriser Slop Letter','Sponsor Slop Letter')}}</h1>
+<p>{{t('Inspiré du modèle Aktionnaire, Slop Letter touche chaque matin à 6h des décideurs, développeurs et curieux de l’IA — par e-mail, sur le web et via les agents IA (MCP & GEO).','Inspired by Aktionnaire, Slop Letter reaches AI builders, decision-makers, and learners every morning at 6 AM — via email, web, and AI agents (MCP & GEO).')}}</p>
+{% if kit_stats %}
+<div class="stats-grid">
+<div class="stat"><b>{{kit_stats.published_issues}}</b><span>{{t('Éditions','Issues')}}</span></div>
+<div class="stat"><b>{{kit_stats.published_stories}}</b><span>{{t('Articles','Stories')}}</span></div>
+<div class="stat"><b>{{kit_stats.tracked_repos}}</b><span>{{t('Repos suivis','Tracked repos')}}</span></div>
+<div class="stat"><b>{{kit_stats.scanned_startups}}</b><span>{{t('Startups YC/HN','YC/HN startups')}}</span></div>
+</div>
+{% endif %}
+<h2>{{t('Formats partenaires','Partner formats')}}</h2>
+<ul>
+<li><b>{{t('Partenaire Principal (06h00)','Primary Partner (6 AM)')}}</b> — {{t('Encart natif en haut de l’édition quotidienne, sur la page d’accueil et dans l’archive web.','Native slot at the top of the daily email, homepage, and web archive.')}}</li>
+<li><b>{{t('Brève Classée','Classified Slot')}}</b> — {{t('Mention courte pour un lancement outil, repo open-source ou recrutement IA.','Concise callout for a tool launch, open-source repo, or AI hiring.')}}</li>
+</ul>
+{{sponsor_box(sponsor)}}
+{% elif page=='about' %}
+<h1>{{t('Pourquoi Slop Letter ?','Why Slop Letter?')}}</h1><p>{{t('Vous suivez déjà l’IA et vous avez quand même l’impression de manquer la moitié des sorties ? Nous aussi.','Already following AI and still feel like you miss half the launches? Same here.')}}</p>
+<p>{{t('On explore GitHub, Hugging Face, arXiv, Hacker News, Reddit et X. On regroupe les annonces, on remonte aux sources et on propose un test pour chaque outil.','We scan GitHub, Hugging Face, arXiv, Hacker News, Reddit and X. We group repeated announcements, trace the sources and suggest a test for each tool.')}}</p>
+<p>{{t('Le premier numéro repose sur la documentation des projets. Nous n’avons pas encore testé ces outils.','The first issue is based on project documentation. We haven’t tested these tools yet.')}}</p>
+{% elif page=='privacy' %}
+<h1>{{t('Confidentialité','Privacy')}}</h1>
+<p>{{t('Slop Letter conserve votre adresse, la langue choisie, la date de demande et le statut de votre inscription dans sa base locale. Ces données servent à gérer et envoyer la newsletter.','Slop Letter stores your address, language, request date and subscription status in its local database to manage and deliver the newsletter.')}}</p>
+<p>{{t('Aucun pixel de suivi. Chaque e-mail contient un lien pour retirer votre adresse et supprimer votre historique d’envoi de notre base.','No tracking pixels. Each email has a link to remove your address and delivery history from our database.')}}</p>
+<div id="newsletter">{{signup()}}</div>
+{% elif page=='pending' %}
+<h2>{{t('Demande enregistrée','Request saved')}}</h2>
+<p>{{t('Votre lien de confirmation est dans la boîte d’envoi locale. Aucun e-mail externe n’a été envoyé.','Your confirmation link is in the local outbox. No external email has been sent.') if local else t('Confirmez votre adresse avec le lien reçu par e-mail.','Use the email link to confirm your subscription.')}}</p>
+{% elif page in ['confirm','unsubscribe'] %}
+<h2>{{t('Confirmer mon inscription','Confirm subscription') if page=='confirm' else t('Supprimer mon inscription','Unsubscribe')}}</h2><form method="post"><button>{{t('Confirmer','Confirm')}}</button></form>
+{% elif page=='confirmed' %}
+<h2>{{t('Inscription confirmée.','You’re subscribed.')}}</h2><a href="{{base}}/unsubscribe/{{token}}">{{t('Se désinscrire','Unsubscribe')}}</a>
+{% elif page=='removed' %}<h2>{{t('Adresse supprimée.','Your address has been removed.')}}</h2>
+{% elif page=='invalid' %}<h2>{{t('Adresse e-mail invalide.','Invalid email address.')}}</h2>{{signup()}}
+{% else %}<h1>404</h1><p>{{t('Cette page est introuvable.','Page not found.')}}</p>
+{% endif %}
+{% if page not in ['issue','story','about','privacy','agents','sponsor'] %}<a class="link" href="{{base}}/">{{t('Retour à l’accueil','Back home')}}</a>{% endif %}
+</article>
+{% endif %}
+{% endblock %}

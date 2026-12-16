@@ -1,0 +1,10 @@
+data/
+.vendor/
+__pycache__/
+
+.venv/
+.env*
+!.env.example
+.vercel/
+.ruff_cache/
+_site/

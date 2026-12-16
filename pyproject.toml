@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "slopletter-mcp"
+version = "1.0.0"
+description = "Read-only MCP stdio client for the public Slop Letter API"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+slopletter-mcp = "mcp_remote:main"
+
+[tool.setuptools]
+py-modules = ["mcp_remote"]

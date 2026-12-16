@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Slop Letter</title><link>{{request.host_url}}{{g.lang}}/</link><description>{{t('La semaine IA','This week in AI')}}</description><language>{{g.lang}}</language>
+{% for r in rows %}<item><title>{{r.title}}</title><description>{{r.summary}}</description><link>{{request.host_url}}{{g.lang}}/stories/{{r.slug}}</link><guid>{{request.host_url}}{{g.lang}}/stories/{{r.slug}}</guid></item>{% endfor %}
+</channel></rss>

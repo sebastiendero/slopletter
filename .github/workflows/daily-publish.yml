@@ -1,0 +1,74 @@
+name: Daily 06:00 AM OSINT & Publish
+
+on:
+  schedule:
+    # 05:00 UTC = 06:00 CET (Paris winter) / 07:00 CEST (Paris summer)
+    - cron: "0 5 * * *"
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore rolling OSINT database for daily star velocity
+        uses: actions/cache@v4
+        with:
+          path: data/scout.db
+          key: scout-db-${{ github.run_id }}
+          restore-keys: |
+            scout-db-
+
+      - name: Run daily OSINT scan, YC radar, and 06:00 briefing
+        env:
+          TZ: Europe/Paris
+        run: python scheduler_daily.py --run-now
+
+      - name: Build static site, GEO (/llms.txt), RSS, and Agent JSON APIs
+        env:
+          TZ: Europe/Paris
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER}"
+          REPO="${GITHUB_REPOSITORY#*/}"
+          SITE_URL="https://${OWNER}.github.io/${REPO}"
+          python build_static.py \
+            --out _site \
+            --site-url "${SITE_URL}" \
+            --base-path "/${REPO}" \
+            --auto-issue
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,19 @@
+.tabs,.filters{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0}
+main section{border-top:1px solid var(--rule);padding:26px 0;overflow-wrap:anywhere}
+section a,.tabs a{font-weight:600;color:var(--blue)}
+section form{flex-wrap:wrap;margin:15px 0;gap:12px;background:var(--paper);padding:16px;border:none}
+section label,section form>div{width:100%}
+section input:not([type=hidden],[type=checkbox]),textarea,section select{display:block;background:white;width:100%;margin:5px 0;padding:10px;border:1px solid var(--rule);border-radius:5px}
+.filters select{width:auto}
+.inbox{max-height:490px;overflow:auto}
+details{border-bottom:1px solid var(--rule);padding:12px 4px}
+details small{color:#516974}
+summary{cursor:pointer;font-weight:600}
+section p{margin:8px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:650px){.pair{grid-template-columns:1fr}}
+.signal-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0}
+.signal-tabs button{font-size:14px;font-weight:600;padding:8px 12px;border:1px solid var(--rule);border-radius:5px}
+.signal-tabs button[aria-pressed=true]{background:var(--ink);color:white}
+.signal{display:block;color:#405969;font-size:14px;font-weight:400;margin:6px 0 0 16px}
+.signal b{color:var(--blue);padding-right:7px}

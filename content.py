@@ -1,0 +1,111 @@
+# slug, project, section, repository, French headline / summary / body / test, English equivalents
+SEED = [
+    (
+        "parley",
+        "Parley",
+        "voice",
+        "abhinand5/parley-voice-agent",
+        (
+            "Allô, c’est ton GPU.",
+            "Un assistant vocal qui vous écoute même quand il parle. Il reste à lui trouver 32 Go de mémoire vidéo.",
+            "Essayez d’interrompre un assistant vocal en plein milieu d’une phrase. Le moment où il se tait en dit souvent plus sur la conversation que la qualité de sa voix. Parley mise sur le duplex intégral, où le système reçoit et émet du son en même temps.\n\nSon créateur indique avoir fait tourner Fish Realtime1-Mini et S2-Pro sur une seule carte de 32 Go. Attention à la licence si vous comptez en faire un produit. Le code est sous MIT, mais S2-Pro a sa propre licence de recherche.",
+            "Interrompre la même réponse dix fois, puis mesurer le délai avant le silence et vérifier que la correction a bien été comprise.",
+        ),
+        (
+            "Hello, it’s your GPU.",
+            "A voice assistant that listens while it talks. All you need is a spare 32 GB of video memory.",
+            "Try interrupting a voice assistant halfway through a sentence. How quickly it shuts up can matter more than how good it sounds. Parley uses full-duplex audio so the system can listen and speak at the same time.\n\nThe developer reports running Fish Realtime1-Mini and S2-Pro on one 32 GB graphics card. There’s a catch for product teams. The code is MIT-licensed, but S2-Pro has a separate research license.",
+            "Interrupt the same answer ten times. Measure how long it takes to go quiet and check whether it understood the correction.",
+        ),
+    ),
+    (
+        "localgpt",
+        "LocalGPT",
+        "apps",
+        "yazinsai/localgpt",
+        (
+            "Votre IA reste à la maison. Vous, non.",
+            "Un téléphone, un QR code et le modèle qui tourne déjà sur votre ordinateur.",
+            "Vous avez trouvé le modèle local idéal, mais votre ordinateur est à l’autre bout de l’appartement. LocalGPT donne accès à votre serveur depuis iOS et Android. Un QR code ou une adresse suffit pour connecter le client.\n\nLe téléphone sert d’interface. Les calculs restent sur la machine qui héberge Ollama, llama.cpp, LM Studio ou vLLM. Si elle se met en veille, le téléphone ne prend pas le relais.",
+            "Sur le même Wi-Fi, comparer la connexion à Ollama et la reprise d’une conversation avec ce que propose déjà votre navigateur.",
+        ),
+        (
+            "Your AI stays home. You don’t.",
+            "A phone, a QR code and the model already running on your computer.",
+            "You finally found the right local model. Trouble is, your computer is across the apartment. LocalGPT connects an iOS or Android device to your existing model server. Scan a QR code or enter the server address to get started.\n\nThe phone handles the interface. Ollama, llama.cpp, LM Studio or vLLM still runs on the host. If that machine goes to sleep, the phone won’t take over.",
+            "Try pairing with Ollama on your home Wi-Fi. Compare the time it takes to reconnect and resume a chat with your mobile browser.",
+        ),
+    ),
+    (
+        "minibrain",
+        "Minibrain",
+        "models",
+        "getminibrain/minibrain",
+        (
+            "Un petit modèle fait maison ?",
+            "Minibrain réunit entraînement, évaluation et déploiement dans un même projet.",
+            "Entraîner un modèle est une étape. Encore faut-il savoir ce qu’il a appris, puis réussir à le faire répondre dans votre application. Minibrain propose de suivre tout ce chemin avec les mêmes outils, sur vos propres machines.\n\nPrenez une tâche étroite comme le classement des demandes de support. Gardez une série de tickets anonymisés à part pour vérifier que le modèle reconnaît les catégories sur des exemples nouveaux.",
+            "Chronométrer le chemin jusqu’à la première réponse et comparer la précision à celle du modèle utilisé sans entraînement supplémentaire.",
+        ),
+        (
+            "Fancy a homegrown model?",
+            "Minibrain brings training, evaluation and serving into one project.",
+            "Training a model is one step. Figuring out what it learned and getting an answer back inside your app are two more. Minibrain puts all three under one roof on your own hardware.\n\nTake a narrow job like sorting support requests. Keep a batch of anonymized tickets out of training so you can check whether the model recognizes categories on fresh examples.",
+            "Time the path to the first response, then compare accuracy with the same model before training.",
+        ),
+    ),
+    (
+        "nanoskydive",
+        "NanoSkydive",
+        "agents",
+        "TianyuCodings/NanoSkydive",
+        (
+            "Deux modèles pour un clic",
+            "NanoSkydive réduit le pilotage d’un ordinateur à une boucle que l’on peut lire.",
+            "Un modèle regarde l’écran, le système agit, puis observe le résultat. Ce petit projet permet de suivre le raisonnement derrière chaque étape. Le dépôt propose un exercice dans une page isolée avec une calculatrice.\n\nCe qui nous intéresse ici, c’est de voir si un agent sait s’arrêter quand la bonne réponse apparaît.",
+            "Comparer le nombre d’actions nécessaires pour calculer 12 × 7 dans la démo, avec et sans déplacement de la fenêtre.",
+        ),
+        (
+            "Two models walk into a calculator",
+            "NanoSkydive boils computer use down to a loop you can read.",
+            "A model looks at the screen, the system acts and the next observation closes the loop. The repository includes an isolated calculator playground where you can follow each step.\n\nThe interesting part is whether the agent knows when to stop once the right answer appears.",
+            "Count the actions needed to calculate 12 × 7 in the playground. Move the window and repeat.",
+        ),
+    ),
+    (
+        "shmem",
+        "shmem",
+        "agents",
+        "second-moment-ai/shmem",
+        (
+            "Pourquoi on avait fait ça, déjà ?",
+            "Retrouver une décision prise trois conversations plus tôt dans un autre assistant.",
+            "Votre équipe a changé une API. Le code montre ce qui a changé, rarement les idées rejetées en chemin. shmem indexe des sessions de développement et cite les passages qui motivent ses réponses.\n\nL’intérêt tient à ces citations. On peut revenir à la discussion et distinguer une décision collective d’une simple suggestion.",
+            "Sur un projet de démonstration, poser une question dont on connaît déjà la réponse et vérifier le passage cité.",
+        ),
+        (
+            "Why did we do that again?",
+            "Find a decision buried three conversations ago in a different coding assistant.",
+            "Your team changed an API. The diff shows what changed, but rarely captures the ideas rejected along the way. shmem indexes coding sessions and points back to the passages behind its answers.\n\nThose citations are the interesting part. They let you check whether the team actually agreed or an assistant simply floated an idea.",
+            "Ask a question with a known answer in a sample project. Check the original passage before trusting the recap.",
+        ),
+    ),
+    (
+        "opendesign",
+        "OpenDesign TV",
+        "apps",
+        "nexu-io/opendesign-tv",
+        (
+            "Le storyboard sort du terminal",
+            "Un projet qui relie écriture, images clés et montage vidéo à votre assistant de code.",
+            "OpenDesign TV propose de décomposer un scénario en plans puis de préparer les images et le montage. Les modèles et le coût de génération restent à choisir.\n\nLe vrai défi arrive souvent au deuxième montage. Changer une réplique devrait permettre de garder tous les plans déjà validés.",
+            "Modifier une seule phrase dans une séquence de trois plans et relever les images qu’il faut régénérer.",
+        ),
+        (
+            "A storyboard in your terminal",
+            "OpenDesign TV connects script planning, keyframes and video editing to a coding assistant.",
+            "OpenDesign TV splits a script into shots and helps prepare the images and edit. The models you choose still determine the cost of generating footage.\n\nThe real challenge often comes on the second cut. Changing a single line of dialogue should leave the shots you already approved alone.",
+            "Change one line in a three-shot sequence and track which frames have to be generated again.",
+        ),
+    ),
+]

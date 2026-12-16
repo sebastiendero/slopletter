@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block content %}
+<link rel="stylesheet" href="/static/desk.css"><script defer src="/static/desk.js"></script>
+<div class="row"><h2>Editorial desk</h2><a href="#mail">{{active}} confirmed · {{mails|length}} queued</a></div>
+<div class="tabs"><a href="#leads">Review leads</a><a href="#startups">YC & Startups ({{startups|length}})</a><a href="#briefing">6 AM Briefing</a><a href="#write">Write a story</a><a href="#issues">Build an issue</a><a href="#sponsors">Sponsors</a><a href="#mail">Outbox</a></div>
+<section id="leads">
+<h3>Repository signals</h3>
+<p>{{items|selectattr('qualified')|list|length}} projects to investigate from {{items|length}} leads this week. Stars measure attention. Check real usage before recommending a project.</p>
+<div class="signal-tabs">
+{% for code,label in [('qualified','Signals'),('Trending','Trending'),('Breakout','Breakouts'),('Release','Releases'),('Watch','Watchlist'),('all','All leads')] %}
+<button type="button" data-filter="{{code}}" aria-pressed="{{'true' if code=='qualified' else 'false'}}">{{label}}</button>
+{% endfor %}</div>
+<div class="filters"><input type="search" placeholder="Find a lead…" aria-label="Find a lead" id="query"><select id="state" aria-label="Status"><option value="new">Unreviewed</option><option value="keep">Kept</option><option value="pass">Passed</option><option value="published">Published</option><option value="">All</option></select></div>
+<div class="inbox">
+{% for r in items %}
+<details data-signal="{{r.signal}}" data-qualified="{{'yes' if r.qualified else 'no'}}" data-state="{{choices.get(r.topic,'new')}}"><summary>{{r.title}} <small>{{r.links.keys()|join(', ')}}</small>
+{% if r.signal!='Other' %}<span class="signal"><b>{{r.signal}}</b> {{r.reason or 'No verified star count yet'}}</span>{% endif %}
+{% if r.level %}<span class="signal">{{r.level}}</span>{% endif %}
+{% if r.verdict %}<span class="signal">{{r.verdict}}</span>{% endif %}</summary>
+{% if r.confrontation_note %}<p><b>OSINT Cross-Check:</b> {{r.confrontation_note}}{% if r.compound_signals %} · <i>{{r.compound_signals|join(', ')}}</i>{% endif %}</p>{% endif %}
+{% if r.observed %}<p>Checked {{r.observed}}{% if r.release_url %} · <a href="{{r.release_url}}" target="_blank" rel="noopener noreferrer">Read release notes ↗</a>{% endif %}</p>{% endif %}
+{% if r.qualified %}<p><b>Next check</b> {{ {'Release':'What changed for an existing user? Check the migration notes.','Trending':'Find an independent example of someone switching to this tool.','Breakout':'Try the quickstart and check whether anyone outside the team has reproduced the demo.'}[r.signal] }}</p>{% endif %}<p>{{r.body}}</p>
+<a target="_blank" rel="noopener noreferrer" href="{{r.topic}}">Original ↗</a>
+{% for src,link in r.links.items() %}<a target="_blank" rel="noopener noreferrer" href="{{link}}">{{src}} ↗</a>{% endfor %}
+<form action="/desk/review" method="post"><input type="hidden" name="topic" value="{{r.topic}}"><button name="state" value="keep">Keep</button><button name="state" value="pass">Pass</button><button name="state" value="new">Reset</button><a href="/desk?lead={{r.topic|urlencode}}#write">Write story</a></form></details>
+{% endfor %}
+<p id="none" hidden>No matching leads. Try All leads or change the review status.</p></div>
+</section>
+{% set current=rows.get(request.args.get('edit')) %}
+{% set form_src=current or active_draft %}
+<section id="write"><h3>{{'Edit' if current else ('Draft: ' + active_draft.project if active_draft else 'New')}} story</h3>
+<p>Check the source first. Saving publishes both versions to this site.</p>
+<form action="/desk/story" method="post">{% if current %}<input type="hidden" name="editing" value="{{current.slug}}">{% endif %}
+<input type="hidden" name="topic" value="{{request.args.get('lead','') or (active_draft.topic if active_draft else '')}}">
+<div class="pair">
+<label>Project<input name="project" required value="{{form_src.project if form_src}}"></label>
+<label>URL slug<input name="slug" required pattern="[a-z0-9\-]+" value="{{form_src.slug if form_src}}" {{'readonly' if current}}></label>
+<label>Source<input type="url" required name="url" value="{{form_src.url if form_src else request.args.get('lead','')}}"></label>
+<label>Category<select name="section">{% for k,v in cats.items() %}<option value="{{k}}" {{'selected' if form_src and form_src.section==k}}>{{v[1]}}</option>{% endfor %}</select></label>
+{% for l in ['fr','en'] %}<div><b>{{l|upper}}</b>{% for field in ['title','summary','body','test'] %}<label>{{field|capitalize}}<textarea required name="{{l}}{{field}}" rows="{{6 if field=='body' else 2}}">{{(current[l]|fromjson)[loop.index0] if current else (active_draft[l][loop.index0] if active_draft else '')}}</textarea></label>{% endfor %}</div>{% endfor %}
+</div><button>Publish story</button></form></section>
+<section id="issues"><h3>New issue</h3>
+<form action="/desk/issue" method="post">
+<div class="pair"><label>Titre<input required name="fr"></label><label>Title<input required name="en"></label></div>
+{% for r in rows.values() %}<div><label><input type="checkbox" name="slug" value="{{r.slug}}"> {{r.title}}</label> <a href="/desk?edit={{r.slug}}#write">Edit</a></div>{% endfor %}
+<button>Publish selected stories</button></form>
+{% for i in issues %}<form action="/desk/queue/{{i.id}}" method="post"><a href="/en/issues/{{i.id}}">{{i.en}}</a> <button>Queue for confirmed readers</button></form>{% endfor %}</section>
+<section id="mail"><h3>Local outbox</h3><p>Queuing never sends email. Delivery requires a separate mail command.</p>
+{% for m in mails %}<p>{{m.email}} / {{m.lang}} <a href="/desk/mail/{{m.id}}">Preview {{'issue '+m.issue|string if m.issue else 'confirmation'}}</a></p>{% else %}<p>Nothing queued.</p>{% endfor %}</section>
+<section id="startups"><h3>YC & Launch HN Startup Radar</h3>
+<p>{{startups|length}} startups tracked in local OSINT database. Run <code>.venv/bin/python osint_sources.py</code> to refresh.</p>
+{% for s in startups[:20] %}<p><b>{{s.name}}</b> {% if s.batch %}({{s.batch}}) {% endif %}— {{s.one_liner}} <a target="_blank" rel="noopener noreferrer" href="{{s.url}}">Site ↗</a>{% if s.repo_url %} · <a target="_blank" rel="noopener noreferrer" href="{{s.repo_url}}">Repo ↗</a>{% endif %}</p>{% else %}<p>No startups scanned yet.</p>{% endfor %}</section>
+<section id="briefing"><h3>06:00 AM Daily Briefing & Auto-Drafts</h3>
+<form action="/desk/briefing" method="post" style="display:inline"><button>Export 06:00 briefing to reports/</button></form>
+<form action="/desk/drafts" method="post" style="display:inline"><button>Auto-draft FR/EN stories (1 click)</button></form>
+{% if drafts %}
+<h4>Ready-to-edit FR/EN drafts ({{drafts|length}})</h4>
+{% for d in drafts %}<p><b>{{d.project}}</b> ({{d.section}} · {{d.level}}) — <a href="/desk?draft={{d.slug}}#write">Load into editor</a> <form action="/desk/drafts/{{d.slug}}/delete" method="post" style="display:inline"><button>Dismiss</button></form></p>{% endfor %}
+{% endif %}
+{% if briefing %}
+<p>Date: <b>{{briefing.date}}</b> · Scanned: {{briefing.stats.scanned_items}} · Compound signals: {{briefing.stats.compound_signals}} · Startups: {{briefing.stats.startups}}</p>
+{% if briefing.morning_signal %}<p><b>Morning Signal:</b> {{briefing.morning_signal.title}} — {{briefing.morning_signal.confrontation_note}}</p>{% endif %}
+{% for lvl, picks in briefing.by_level.items() %}<p><b>{{lvl|capitalize}}:</b> {% for p in picks %}{{p.title}}{{', ' if not loop.last}}{% else %}—{% endfor %}</p>{% endfor %}
+{% endif %}</section>
+<section id="sponsors"><h3>Native Sponsors (Aktionnaire model)</h3>
+{% for sp in sponsors_list %}
+{% set rep=sponsor_reports.get(sp.id) %}
+<div><b>{{sp.name}}</b> ({{sp.slot_type}}{% if sp.issue_id %}, issue #{{sp.issue_id}}{% endif %}) — {{'Active' if sp.active else 'Paused'}}
+{% if rep %} · {{rep.total_impressions}} imp · {{rep.total_clicks}} clicks ({{rep.ctr_pct}}% CTR) · <a href="/desk/sponsor/{{sp.id}}/report" target="_blank">Campaign report ↗</a>{% endif %}
+<form action="/desk/sponsor/{{sp.id}}/toggle" method="post" style="display:inline"><input type="hidden" name="active" value="{{'0' if sp.active else '1'}}"><button>{{'Pause' if sp.active else 'Activate'}}</button></form>
+<form action="/desk/sponsor/{{sp.id}}/delete" method="post" style="display:inline"><button>Delete</button></form></div>
+{% endfor %}
+<form action="/desk/sponsor" method="post">
+<div class="pair">
+<label>Sponsor name<input required name="name"></label>
+<label>URL (https://)<input required type="url" name="url"></label>
+<label>Tagline FR<input required name="tagline_fr"></label>
+<label>Tagline EN<input required name="tagline_en"></label>
+<label>Body FR<textarea required name="body_fr" rows="2"></textarea></label>
+<label>Body EN<textarea required name="body_en" rows="2"></textarea></label>
+<label>CTA FR<input required name="cta_fr" value="Découvrir"></label>
+<label>CTA EN<input required name="cta_en" value="Explore"></label>
+<label>Slot<select name="slot_type"><option value="primary">Primary</option><option value="classified">Classified</option></select></label>
+<label>Issue ID (optional)<input name="issue_id" pattern="[0-9]*"></label>
+</div><button>Add sponsor</button></form></section>
+{% endblock %}

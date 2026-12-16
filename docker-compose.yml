@@ -1,0 +1,90 @@
+x-app: &app
+  build: .
+  restart: unless-stopped
+  volumes:
+    - ./data:/app/data
+    - ./reports:/app/reports
+
+services:
+  site:
+    <<: *app
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8765"
+    # Only Caddy reaches this listener. Match Flask's host and origin checks.
+    command:
+      - python
+      - -c
+      - |
+        import os
+        from waitress import serve
+        from website import create
+        app = create()
+        app.config["TRUSTED_HOSTS"] = [os.environ["DOMAIN"]]
+        serve(app, host=os.environ["HOST"], port=int(os.environ["PORT"]),
+              url_scheme="https", expose_tracebacks=False)
+
+  desk:
+    <<: *app
+    environment:
+      HOST: 127.0.0.1
+      PORT: "8766"
+      SITE_URL: ${SITE_URL}
+      TZ: ${TZ:-Europe/Paris}
+    ports:
+      - "127.0.0.1:8766:8766"
+    networks: [editorial]
+    # Docker forwards host loopback to the container's bridge interface.
+    command:
+      - python
+      - -c
+      - |
+        import os, socket
+        from waitress import serve
+        from website import create
+        serve(create(editor=True), host=socket.gethostbyname(socket.gethostname()),
+              port=int(os.environ["PORT"]), expose_tracebacks=False)
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [site]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  scheduler:
+    <<: *app
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+    command:
+      - python
+      - -c
+      - |
+        import datetime as dt, subprocess, time
+        from zoneinfo import ZoneInfo
+        import os
+        zone = ZoneInfo(os.environ["TZ"])
+        while True:
+            now = dt.datetime.now(zone)
+            target = now.replace(hour=6, minute=0, second=0, microsecond=0)
+            if target <= now:
+                target += dt.timedelta(days=1)
+            print("Next briefing", target.isoformat())
+            time.sleep(max(0, target.timestamp() - time.time()))
+            subprocess.run(["python", "scheduler_daily.py", "--run-now"], check=True)
+
+networks:
+  editorial:
+
+volumes:
+  caddy_data:
+  caddy_config:
