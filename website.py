@@ -195,7 +195,7 @@ def create(path=DATABASE, editor=False):
         return redirect("/fr/")
 
     @app.get("/<any(fr,en):lang>/")
-    @app.get("/<lang>/<page>")
+    @app.get("/<any(fr,en):lang>/<any(articles,archives,privacy,about,agents,sponsor,'feed.xml'):page>")
     @app.get("/<lang>/issues/<int:number>")
     @app.get("/<lang>/stories/<slug>")
     def read(lang, page="home", number=None, slug=None):
