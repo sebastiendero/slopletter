@@ -51,10 +51,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scheduler_daily.py --run-now
 
-      - name: Export compact zero-PII public snapshot for Vercel (slopletter.com)
+      - name: Export compact zero-PII public snapshot & Aktionnaire daily edition for Vercel
         env:
           TZ: Europe/Paris
-        run: python public_snapshot.py --src-scout data/scout.db --out-dir public_data --days 14
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python public_snapshot.py --src-scout data/scout.db --out-dir public_data --days 14 --fetch-live
 
       - name: Commit fresh public OSINT snapshot to trigger Vercel auto-deploy
         run: |

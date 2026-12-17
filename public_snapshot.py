@@ -13,6 +13,7 @@ import time
 from urllib.parse import urlsplit
 
 import draft_edition
+import editorial_writer
 
 PUBLIC_TABLES = ("items", "repo_stats", "repo_events", "startups", "osint_items", "community_notes")
 # Explicit projections keep future private columns and source DDL out of the bundle.
@@ -107,16 +108,30 @@ def export_public_scout(src_scout_db, dest_scout_db, days=14, now=None):
     return {"tables": counts, "bytes": size}
 
 
-def export_daily_issue(scout_db_path, dest_json_path, now=None, limit=4):
+def export_daily_issue(scout_db_path, dest_json_path, now=None, limit=4, fetch_live=False):
     now = int(time.time() if now is None else now)
-    with closing(sqlite3.connect(":memory:")) as letter, closing(_readonly(scout_db_path)) as scout:
-        letter.executescript(Path(__file__).with_name("schema.sql").read_text())
-        result = draft_edition.generate_daily_drafts(letter, scout, now=now, limit=limit)
-        stories = [{k: draft[k] for k in _FIELDS} for draft in draft_edition.list_drafts(letter)]
+    with closing(_readonly(scout_db_path)) as scout:
+        edition = editorial_writer.compose_aktionnaire_edition(
+            scout, now=now, fetch_live=fetch_live
+        )
+    stories = [
+        {k: s[k] for k in _FIELDS}
+        for s in (edition.get("stories") or [])[:limit]
+    ]
+    if not stories:
+        with closing(sqlite3.connect(":memory:")) as letter, closing(_readonly(scout_db_path)) as scout:
+            letter.executescript(Path(__file__).with_name("schema.sql").read_text())
+            result = draft_edition.generate_daily_drafts(letter, scout, now=now, limit=limit)
+            stories = [{k: draft[k] for k in _FIELDS} for draft in draft_edition.list_drafts(letter)]
+        edition = {
+            "date": datetime.fromtimestamp(now, timezone.utc).date().isoformat(),
+            "title_fr": result["suggested_issue_fr"],
+            "title_en": result["suggested_issue_en"],
+        }
     issue = {
-        "date": datetime.fromtimestamp(now, timezone.utc).date().isoformat(),
-        "title_fr": result["suggested_issue_fr"],
-        "title_en": result["suggested_issue_en"],
+        "date": edition.get("date") or datetime.fromtimestamp(now, timezone.utc).date().isoformat(),
+        "title_fr": edition["title_fr"],
+        "title_en": edition["title_en"],
         "stories": stories,
     }
     with _atomic(dest_json_path) as temp:
@@ -201,11 +216,14 @@ def main():
     parser.add_argument("--src-scout", type=Path, default=Path("data/scout.db"))
     parser.add_argument("--out-dir", type=Path, default=Path("public_data"))
     parser.add_argument("--days", type=int, default=14)
+    parser.add_argument("--fetch-live", action="store_true")
     args = parser.parse_args()
     now = int(time.time())
     snapshot = args.out_dir / "scout.db"
     summary = export_public_scout(args.src_scout, snapshot, args.days, now)
-    issue = export_daily_issue(snapshot, args.out_dir / "daily_issue.json", now)
+    issue = export_daily_issue(
+        snapshot, args.out_dir / "daily_issue.json", now, fetch_live=args.fetch_live
+    )
     print(json.dumps({**summary, "date": issue["date"], "stories": len(issue["stories"])}))
 
 
