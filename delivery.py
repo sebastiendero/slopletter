@@ -6,6 +6,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
 from website import connect, DATABASE, stories
+import email_ops
 import sponsors
 
 
@@ -61,30 +62,36 @@ def render(db, mid, origin):
     message = EmailMessage()
     message["Subject"] = "Slop Letter · " + subject
     message["To"] = m["email"]
-    message["List-Unsubscribe"] = "<" + remove + ">"
+    for k, v in email_ops.one_click_headers(remove).items():
+        message[k] = v
     message.set_content(
         "\n\n".join(text + (" " + url if url else "") for text, url in chunks)
     )
-    content = "".join(
-        "<p>"
-        + (
-            '<a href="' + escape(url) + '">' + escape(text) + "</a>"
-            if url
-            else escape(text)
+    if m["issue"]:
+        issue_stories = [
+            dict(rows[slug], permalink=base + "/stories/" + slug)
+            for slug in issue["slugs"].split(",")
+            if slug in rows
+        ]
+        sponsor_for_html = None
+        if sponsor:
+            sponsor_for_html = dict(
+                sponsor,
+                url=origin.rstrip("/") + "/r/" + str(sponsor["id"]) + "?c=email",
+            )
+        html_body = email_ops.render_issue_html(
+            lang,
+            subject,
+            base + "/issues/" + str(m["issue"]),
+            issue_stories,
+            sponsor_for_html,
+            remove,
         )
-        + "</p>"
-        for text, url in chunks
-    )
-    message.add_alternative(
-        '<html lang="'
-        + lang
-        + '"><body><h1>Slop Letter</h1><h2>'
-        + escape(subject)
-        + "</h2>"
-        + content
-        + "</body></html>",
-        subtype="html",
-    )
+    else:
+        html_body = email_ops.render_confirm_html(
+            lang, base + "/confirm/" + token, remove
+        )
+    message.add_alternative(html_body, subtype="html")
     return message
 
 

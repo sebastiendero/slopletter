@@ -3,6 +3,7 @@
 import datetime as dt
 import html
 import json
+import os
 import re
 import sqlite3
 import time
@@ -41,7 +42,11 @@ def setup(db):
 def _get(url, **params):
     if params:
         url += "?" + urlencode(params, quote_via=quote)
-    request = Request(url, headers={"User-Agent": "SlopLetterScout/0.1"})
+    headers = {"User-Agent": "SlopLetterScout/0.1"}
+    token = os.getenv("GITHUB_TOKEN", "").strip()
+    if token and url.startswith("https://api.github.com/"):
+        headers["Authorization"] = "Bearer " + token
+    request = Request(url, headers=headers)
     with urlopen(request, timeout=10) as response:
         return response.read()
 

@@ -43,6 +43,7 @@ jobs:
       - name: Run daily OSINT scan, YC radar, and 06:00 briefing
         env:
           TZ: Europe/Paris
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scheduler_daily.py --run-now
 
       - name: Build static site, GEO (/llms.txt), RSS, and Agent JSON APIs

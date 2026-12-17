@@ -53,7 +53,10 @@
 {% elif page=='agents' %}
 <h1>{{t('Connecter vos agents IA (MCP & GEO)','Connect your AI agents (MCP & GEO)')}}</h1>
 <p>{{t('Pas le temps de tout lire ? Branchez Slop Letter directement sur Claude, Codex, Cursor ou votre agent de veille via MCP, /llms.txt ou notre API JSON.','Short on time? Wire Slop Letter directly into Claude, Codex, Cursor, or your research agent via MCP, /llms.txt, or our read-only JSON API.')}}</p>
-<h2>1. {{t('Serveur MCP (distant ou local)','MCP Server (Remote or Local)')}}</h2>
+<h2>1. {{t('Serveur MCP hébergé (URL directe, zéro installation)','Hosted MCP Server (Direct URL, Zero Install)')}}</h2>
+<p>{{t('Connectez directement Claude, Cursor ou votre agent sur notre endpoint MCP HTTP :','Connect Claude, Cursor, or your AI agent directly to our hosted HTTP MCP endpoint:')}}</p>
+<pre class="code-box">{{request.url_root.rstrip('/')}}/mcp</pre>
+<h2>2. {{t('Serveur MCP en CLI (uvx ou local)','MCP Server via CLI (uvx or Local)')}}</h2>
 <p>{{t('Pour tout utilisateur via uvx (sans base locale) :','For any external user via uvx (zero local DB required):')}}</p>
 <pre class="code-box">{
   "mcpServers": {

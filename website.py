@@ -6,12 +6,16 @@ from flask import Flask, request, g, render_template, redirect, abort, Response
 from urllib.parse import urlsplit
 from content import SEED
 import draft_edition
+import email_ops
 import geo
+import mcp_http
+import ops
 import sponsor_metrics
 import sponsors
+import subscribers
 
 ROOT = Path(__file__).resolve().parent
-DATABASE = ROOT / "data" / "letter.db"
+DATABASE = Path("/tmp/letter.db") if os.getenv("VERCEL") else (ROOT / "data" / "letter.db")
 CATEGORIES = {
     "voice": ("Voix", "Voice"),
     "apps": ("Applications", "Apps"),
@@ -44,6 +48,8 @@ def init(path):
         sponsors.setup(db)
         sponsor_metrics.setup(db)
         draft_edition.setup(db)
+        email_ops.setup(db)
+        subscribers.setup(db)
         sponsors.seed_default_sponsor(db)
         for i, (slug, project, section, repo, fr, en) in enumerate(SEED):
             db.execute(
@@ -102,18 +108,23 @@ def create(path=DATABASE, editor=False):
     init(path)
     app = Flask(__name__)
     app.add_template_filter(json.loads, "fromjson")
-    trusted = ["localhost", "127.0.0.1"]
-    for raw in (os.getenv("SITE_URL", ""), os.getenv("DOMAIN", "")):
+    trusted = ["localhost", "127.0.0.1", "slopletter.com", "www.slopletter.com"]
+    for raw in (os.getenv("SITE_URL", ""), os.getenv("DOMAIN", ""), os.getenv("VERCEL_URL", "")):
         host = urlsplit(raw if "://" in raw else "https://" + raw).hostname if raw else None
         if host and host not in trusted:
             trusted.append(host)
+    if os.getenv("VERCEL"):
+        trusted.append(".vercel.app")
     app.config.update(MAX_CONTENT_LENGTH=100000, TRUSTED_HOSTS=trusted)
+    limiter = ops.RateLimiter(max_requests=10, window_seconds=300)
 
     @app.before_request
     def setup():
-        if request.method == "POST" and request.headers.get(
-            "Origin"
-        ) != request.host_url.rstrip("/"):
+        if (
+            request.method == "POST"
+            and request.path not in ("/mcp", "/webhooks/email")
+            and request.headers.get("Origin") != request.host_url.rstrip("/")
+        ):
             abort(403)
         g.db = connect(path)
         g.lang = (request.view_args or {}).get("lang", "fr")
@@ -238,6 +249,8 @@ def create(path=DATABASE, editor=False):
 
     @app.post("/<lang>/subscribe")
     def subscribe(lang):
+        if not limiter.allow(request.remote_addr or "local"):
+            return render_template("page.html", page="invalid"), 429
         email = request.form.get("email", "").strip().lower()
         if (
             len(email) > 254
@@ -245,6 +258,8 @@ def create(path=DATABASE, editor=False):
             or ".." in email
         ):
             return render_template("page.html", page="invalid"), 400
+        level = request.form.get("level", "all")
+        referred_by = (request.form.get("ref") or request.args.get("ref") or "").strip() or None
         now = int(time.time())
         with g.db:
             g.db.execute("begin immediate")
@@ -258,6 +273,7 @@ def create(path=DATABASE, editor=False):
                     (email, lang, secrets.token_urlsafe(32), now),
                 )
                 g.db.execute("insert into mail(email,issue) values(?,0)", (email,))
+            subscribers.upsert_profile(g.db, email, level=level, referred_by=referred_by)
         return redirect(f"/{lang}/pending", 303)
 
     @app.get("/<lang>/pending")
@@ -280,6 +296,7 @@ def create(path=DATABASE, editor=False):
                     g.db.execute(
                         "delete from mail where issue=0 and email=?", (r["email"],)
                     )
+                    subscribers.mark_confirmed(g.db, r["email"])
                     action = "confirmed"
                 else:
                     g.db.execute("delete from readers where token=?", (token,))
@@ -297,7 +314,25 @@ def create(path=DATABASE, editor=False):
             abort(404)
         return redirect(dest, 302)
 
+    @app.post("/webhooks/email")
+    def email_webhook():
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            return {"error": "Invalid JSON"}, 400
+        expected = os.getenv("EMAIL_WEBHOOK_SECRET", "")
+        provided = request.headers.get("X-Webhook-Secret") or request.args.get("secret", "")
+        try:
+            with g.db:
+                res = email_ops.process_bounce_webhook(
+                    g.db, payload, expected_secret=expected or None, provided_secret=provided
+                )
+        except PermissionError:
+            abort(403)
+        return res, 200
+
     geo.register_geo(app, lambda: g.db, ROOT / "data" / "scout.db")
+    mcp_http.register_mcp_http(app, path, ROOT / "data" / "scout.db")
+    ops.register_ops(app, lambda: g.db, ROOT / "data" / "scout.db")
     if editor:
         from desk import register
 

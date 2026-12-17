@@ -1,7 +1,7 @@
 """Public GitHub evidence. Missing observations never count as zero."""
 
 import datetime as dt
-import sqlite3, json, re, time
+import os, sqlite3, json, re, time
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
@@ -173,9 +173,13 @@ def refresh(db, now):
             return None
         calls += 1
         try:
+            headers = {"User-Agent": "SlopLetterScout/1"}
+            token = os.getenv("GITHUB_TOKEN", "").strip()
+            if token:
+                headers["Authorization"] = "Bearer " + token
             req = Request(
                 "https://api.github.com/repos/" + name + suffix,
-                headers={"User-Agent": "SlopLetterScout/1"},
+                headers=headers,
             )
             with urlopen(req, timeout=10) as res:
                 if int(res.headers.get("X-RateLimit-Remaining", "60")) <= 5:
