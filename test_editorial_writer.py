@@ -141,6 +141,19 @@ class EditorialTests(unittest.TestCase):
             self.assertEqual(writer.compose_aktionnaire_edition(self.db, now=NOW, fetch_live=False),
                              edition)
 
+    def test_openrouter_free_fallback(self):
+        copy = {"fr": ["t", "s", "a\n\nb\n\nc", "x"], "en": ["t", "s", "a\n\nb\n\nc", "x"]}
+        fenced = "```json\n" + json.dumps(copy) + "\n```"
+        ok_resp = io.BytesIO(json.dumps({"choices": [{"message": {"content": fenced}}]}).encode())
+        with patch.dict("os.environ", {"OPENROUTER_API_KEY": "sk-or-test"}, clear=True):
+            with patch("urllib.request.urlopen", side_effect=[TimeoutError("429"), ok_resp]) as mocked:
+                self.assertEqual(writer._call_llm("test"), copy)
+                self.assertEqual(mocked.call_count, 2)
+                first_body = json.loads(mocked.call_args_list[0].args[0].data)
+                second_body = json.loads(mocked.call_args_list[1].args[0].data)
+                self.assertEqual(first_body["model"], "openrouter/free")
+                self.assertTrue(second_body["model"].endswith(":free"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -259,7 +259,60 @@ def _fallback(story, facts, fr):
     return [title, hook, "\n\n".join((first, stakes, last)), test]
 
 
+OPENROUTER_FREE_MODELS = (
+    "openrouter/free",
+    "meta-llama/llama-3.3-70b-instruct:free",
+    "google/gemma-3-27b-it:free",
+    "deepseek/deepseek-chat-v3-0324:free",
+)
+
+
+def _extract_json(raw):
+    text = raw.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*", "", text)
+        text = re.sub(r"\s*```$", "", text)
+    return json.loads(text)
+
+
+def _call_openrouter(prompt, api_key):
+    preferred = os.getenv("OPENROUTER_MODEL", "").strip()
+    models = ([preferred] if preferred else []) + [
+        m for m in OPENROUTER_FREE_MODELS if m != preferred
+    ]
+    endpoint = "https://openrouter.ai/api/v1/chat/completions"
+    last_err = None
+    for model in models:
+        payload = {
+            "model": model,
+            "messages": [{"role": "user", "content": prompt}],
+            "response_format": {"type": "json_object"},
+        }
+        req = urllib.request.Request(
+            endpoint,
+            json.dumps(payload).encode(),
+            {
+                "Content-Type": "application/json",
+                "HTTP-Referer": "https://slopletter.com",
+                "X-Title": "Slop Letter",
+            },
+        )
+        req.add_unredirected_header("Authorization", "Bearer " + api_key)
+        try:
+            with urllib.request.urlopen(req, timeout=35) as response:
+                data = json.load(response)
+            return _extract_json(data["choices"][0]["message"]["content"])
+        except Exception as exc:  # noqa: BLE001 - fall back to next free model
+            last_err = exc
+    if last_err:
+        raise last_err
+    return None
+
+
 def _call_llm(prompt):
+    openrouter = os.getenv("OPENROUTER_API_KEY", "").strip()
+    if openrouter:
+        return _call_openrouter(prompt, openrouter)
     gemini, openai, anthropic = (os.getenv(k) for k in
                                  ("GEMINI_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"))
     if gemini:
@@ -291,7 +344,7 @@ def _call_llm(prompt):
         raw = data["choices"][0]["message"]["content"]
     else:
         raw = data["content"][0]["text"]
-    return json.loads(raw)
+    return _extract_json(raw)
 
 
 _PROMPT = """Write sharp, witty, grounded Slop Letter copy in French and English.
