@@ -8,3 +8,4 @@ __pycache__/
 .vercel/
 .ruff_cache/
 _site/
+.vercel
