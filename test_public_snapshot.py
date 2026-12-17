@@ -149,6 +149,26 @@ class PublicSnapshotTests(unittest.TestCase):
         for table in ("stories", "issues"):
             self.assertEqual(self.letter.execute(f"SELECT * FROM {table}").fetchall(), [])
 
+    def test_durable_archives_and_30_day_dedup(self):
+        archives = self.issue.parent / "issues"
+        archives.mkdir(parents=True, exist_ok=True)
+        day1 = self.daily()
+        day1["date"] = "2026-12-10"
+        (archives / "2026-12-10.json").write_text(json.dumps(day1))
+        day2 = json.loads(json.dumps(day1))
+        day2["date"] = "2026-12-15"
+        day2["stories"][0]["slug"] = "beta"
+        (archives / "2026-12-15.json").write_text(json.dumps(day2))
+        now = 1797465600  # 2026-12-17 UTC
+        import public_snapshot as snap
+
+        covered = snap.recent_covered_slugs(archives, days=30, now=now)
+        self.assertEqual(covered, {"atlas", "beta"})
+        with self.letter:
+            inserted = snap.seed_all_archived_issues(self.letter, archives)
+        self.assertEqual(inserted, 2)
+        self.assertEqual(self.letter.execute("SELECT count(*) FROM issues").fetchone()[0], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

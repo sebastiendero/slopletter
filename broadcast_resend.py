@@ -1,6 +1,8 @@
 """Render the daily Slop Letter for Resend. Only --send submits emails."""
 
 import argparse
+import hashlib
+import hmac
 import json
 import os
 from pathlib import Path
@@ -87,12 +89,19 @@ def build_messages(edition, contacts, site_url, signing_secret, sponsor_by_lang=
         token = sign_token(email, lang, contact.get("level") or "all", signing_secret,
                            action="unsubscribe", ttl_seconds=None)
         unsubscribe = f"{base}/unsubscribe/{quote(token, safe='')}"
+        ref_code = hmac.new(
+            signing_secret.encode("utf-8"), email.lower().encode("utf-8"), hashlib.sha256
+        ).hexdigest()[:8]
+        referral_url = f"{base}/?ref={ref_code}"
         label = "Unsubscribe" if lang == "en" else "Se désinscrire"
+        share_label = "Share Slop Letter" if lang == "en" else "Partager Slop Letter"
         messages.append({
             "to": [email],
             "subject": "Slop Letter · " + subject,
-            "html": email_ops.render_issue_html(lang, subject, issue_url, stories, sponsor, unsubscribe),
-            "text": f"{text}\n\n{label} — {unsubscribe}",
+            "html": email_ops.render_issue_html(
+                lang, subject, issue_url, stories, sponsor, unsubscribe, referral_url=referral_url
+            ),
+            "text": f"{text}\n\n{share_label} — {referral_url}\n\n{label} — {unsubscribe}",
             "headers": email_ops.one_click_headers(unsubscribe),
         })
     return messages

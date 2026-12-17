@@ -109,42 +109,102 @@ def export_public_scout(src_scout_db, dest_scout_db, days=14, now=None):
     return {"tables": counts, "bytes": size}
 
 
+def recent_covered_slugs(archive_dir, days=30, now=None):
+    """Return slugs already published in archived daily issues within `days`."""
+    if not archive_dir:
+        return set()
+    folder = Path(archive_dir)
+    if not folder.is_dir():
+        return set()
+    cutoff = datetime.fromtimestamp(int(time.time() if now is None else now) - days * 86400, timezone.utc).date()
+    slugs = set()
+    for file in sorted(folder.glob("*.json")):
+        try:
+            issue = json.loads(file.read_text(encoding="utf-8"))
+            if not _valid_issue(issue):
+                continue
+            if date.fromisoformat(issue["date"]) >= cutoff:
+                slugs.update(s["slug"] for s in issue["stories"])
+        except (OSError, ValueError, TypeError):
+            continue
+    return slugs
+
+
 def export_daily_issue(
-    scout_db_path, dest_json_path, now=None, limit=4, fetch_live=False, use_newsroom=False
+    scout_db_path,
+    dest_json_path,
+    now=None,
+    limit=4,
+    fetch_live=False,
+    use_newsroom=False,
+    strict=False,
+    archive_dir=None,
 ):
     now = int(time.time() if now is None else now)
     minutes_md = None
+    today_iso = datetime.fromtimestamp(now, timezone.utc).date().isoformat()
+    excluded = recent_covered_slugs(archive_dir, days=30, now=now)
+    # Allow refreshing today's own edition without excluding today's slugs.
+    if archive_dir:
+        today_file = Path(archive_dir) / f"{today_iso}.json"
+        if today_file.is_file():
+            try:
+                existing_today = json.loads(today_file.read_text(encoding="utf-8"))
+                if _valid_issue(existing_today):
+                    excluded -= {s["slug"] for s in existing_today["stories"]}
+            except (OSError, ValueError, TypeError):
+                pass
     with closing(_readonly(scout_db_path)) as scout:
         if use_newsroom:
-            session = newsroom.run_newsroom(scout, now=now, fetch_live=fetch_live)
+            session = newsroom.run_newsroom(
+                scout, excluded_slugs=excluded, now=now, fetch_live=fetch_live, strict=strict
+            )
             edition = session["edition"]
             minutes_md = newsroom.render_newsroom_minutes(session)
         else:
             edition = editorial_writer.compose_aktionnaire_edition(
-                scout, now=now, fetch_live=fetch_live
+                scout, excluded_slugs=excluded, now=now, fetch_live=fetch_live
             )
     stories = [
         {k: s[k] for k in _FIELDS}
         for s in (edition.get("stories") or [])[:limit]
     ]
+    if strict and not stories:
+        if minutes_md:
+            reports_dir = Path(__file__).resolve().parent / "reports"
+            reports_dir.mkdir(exist_ok=True)
+            with _atomic(reports_dir / f"newsroom-{today_iso}.md") as mtemp:
+                mtemp.write_text(minutes_md, encoding="utf-8")
+        return {
+            "date": edition.get("date") or today_iso,
+            "title_fr": edition.get("title_fr", ""),
+            "title_en": edition.get("title_en", ""),
+            "stories": [],
+            "skipped": True,
+        }
     if not stories:
         with closing(sqlite3.connect(":memory:")) as letter, closing(_readonly(scout_db_path)) as scout:
             letter.executescript(Path(__file__).with_name("schema.sql").read_text())
             result = draft_edition.generate_daily_drafts(letter, scout, now=now, limit=limit)
             stories = [{k: draft[k] for k in _FIELDS} for draft in draft_edition.list_drafts(letter)]
         edition = {
-            "date": datetime.fromtimestamp(now, timezone.utc).date().isoformat(),
+            "date": today_iso,
             "title_fr": result["suggested_issue_fr"],
             "title_en": result["suggested_issue_en"],
         }
     issue = {
-        "date": edition.get("date") or datetime.fromtimestamp(now, timezone.utc).date().isoformat(),
+        "date": edition.get("date") or today_iso,
         "title_fr": edition["title_fr"],
         "title_en": edition["title_en"],
         "stories": stories,
     }
+    encoded = json.dumps(issue, ensure_ascii=False, separators=(",", ":"))
     with _atomic(dest_json_path) as temp:
-        temp.write_text(json.dumps(issue, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        temp.write_text(encoded, encoding="utf-8")
+    if archive_dir:
+        archive_path = Path(archive_dir) / f"{issue['date']}.json"
+        with _atomic(archive_path) as atemp:
+            atemp.write_text(encoded, encoding="utf-8")
     if minutes_md:
         reports_dir = Path(__file__).resolve().parent / "reports"
         reports_dir.mkdir(exist_ok=True)
@@ -225,6 +285,25 @@ def seed_daily_issue_into_letter_db(letter_db, json_path):
     return count
 
 
+def seed_all_archived_issues(letter_db, issues_dir, fallback_json=None):
+    """Seed every archived daily edition chronologically so Vercel archives persist."""
+    total = 0
+    seen_dates = set()
+    folder = Path(issues_dir) if issues_dir else None
+    if folder and folder.is_dir():
+        for file in sorted(folder.glob("*.json")):
+            total += seed_daily_issue_into_letter_db(letter_db, file)
+            seen_dates.add(file.stem)
+    if fallback_json and Path(fallback_json).is_file():
+        try:
+            data = json.loads(Path(fallback_json).read_text(encoding="utf-8"))
+            if data.get("date") not in seen_dates:
+                total += seed_daily_issue_into_letter_db(letter_db, fallback_json)
+        except (OSError, ValueError, TypeError):
+            pass
+    return total
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--src-scout", type=Path, default=Path("data/scout.db"))
@@ -232,6 +311,7 @@ def main():
     parser.add_argument("--days", type=int, default=14)
     parser.add_argument("--fetch-live", action="store_true")
     parser.add_argument("--newsroom", action="store_true")
+    parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
     now = int(time.time())
     snapshot = args.out_dir / "scout.db"
@@ -242,8 +322,19 @@ def main():
         now,
         fetch_live=args.fetch_live,
         use_newsroom=args.newsroom,
+        strict=args.strict,
+        archive_dir=args.out_dir / "issues",
     )
-    print(json.dumps({**summary, "date": issue["date"], "stories": len(issue["stories"])}))
+    print(
+        json.dumps(
+            {
+                **summary,
+                "date": issue["date"],
+                "stories": len(issue["stories"]),
+                "skipped": bool(issue.get("skipped")),
+            }
+        )
+    )
 
 
 if __name__ == "__main__":

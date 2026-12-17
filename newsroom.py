@@ -160,15 +160,16 @@ Schema: {"challenges":[{"slug":"","verdict":"KEEP|SHARPEN|KILL","hype_risk":"low
     return challenges
 
 
-def agent_editor_in_chief(pitches, challenges, llm_caller):
+def agent_editor_in_chief(pitches, challenges, llm_caller, strict=False):
     reviews = {r["slug"]: r for r in challenges}
     live = [p for p in pitches if reviews[p["slug"]]["verdict"] != "KILL"]
-    if len(live) < 4:
+    if not strict and len(live) < 4:
         covered = {p["slot"] for p in live}
         live.extend(p for p in pitches if p["slot"] not in covered)
     result = _ask(llm_caller, "Editor-in-Chief", """
-Choose one distinct story per available slot. Preserve supplied slot assignments.
-Prefer KEEP over SHARPEN. Reconsider a KILL only to fill an otherwise empty slot.
+Choose at most one distinct story per available slot. Preserve supplied slot assignments.
+Prefer KEEP over SHARPEN. Never resurrect a KILL story when quality is insufficient —
+publishing 2 or 3 sharp stories is better than padding with filler.
 Unify the edition with native French and English headlines. Preserve objections.
 Schema: {"title_fr":"","title_en":"","stories":[{"slug":"","slot":"",
 "assigned_angle":"","mandatory_objections":[""]}]}
@@ -212,19 +213,34 @@ def critique_story(story_copy, dossier):
     return True
 
 
-def agent_write_and_critique(candidate, brief, llm_caller):
+def agent_write_and_critique(candidate, brief, llm_caller, strict=False):
     dossier = candidate["dossier"]
-    copy = _ask(llm_caller, "Writer", writer._PROMPT + """
+    instructions = writer._PROMPT + """
 Use the assigned angle. Address every mandatory objection explicitly in both
 languages. Use 4–9 headline words. Never present an unverified claim as fact.
-""", dict(brief=brief, dossier=dossier))
+"""
+    copy = _ask(llm_caller, "Writer", instructions, dict(brief=brief, dossier=dossier))
     accepted = critique_story(copy, dossier)
+    if strict and not accepted and llm_caller is not _offline:
+        # One targeted rewrite attempt before refusing to publish generic fallback prose.
+        retry = _ask(
+            llm_caller,
+            "Writer",
+            instructions + "\nPrevious draft failed quality gate (headline <= 9 words without repo slugs, exactly 3 paragraphs separated by blank lines, >= 145 body words, no URLs). Fix it strictly.",
+            dict(brief=brief, dossier=dossier),
+        )
+        if critique_story(retry, dossier):
+            copy, accepted = retry, True
+    if strict and not accepted:
+        return None
     # None would reactivate configured providers, including after a rejected draft.
     caller = (lambda prompt: copy) if accepted else _offline
     return writer.write_aktionnaire_story(candidate, dossier, llm_caller=caller)
 
 
-def run_newsroom(scout_db, excluded_slugs=None, now=None, fetch_live=True, llm_caller=None):
+def run_newsroom(
+    scout_db, excluded_slugs=None, now=None, fetch_live=True, llm_caller=None, strict=False
+):
     """Return the meeting record with a publishable edition under session['edition']."""
     now = int(time.time()) if now is None else now
     date = dt.datetime.fromtimestamp(now, ZoneInfo("Europe/Paris")).date().isoformat()
@@ -234,12 +250,19 @@ def run_newsroom(scout_db, excluded_slugs=None, now=None, fetch_live=True, llm_c
     pitches = agent_pitch(candidates, caller) if candidates else []
     dossiers = {slug: c["dossier"] for slug, c in index.items()}
     challenges = agent_challenge(pitches, dossiers, caller) if pitches else []
-    decision = agent_editor_in_chief(pitches, challenges, caller) if pitches else dict(
-        title_fr="Veille sans nouveauté", title_en="A quiet morning", stories=[])
-    stories = [agent_write_and_critique(index[b["slug"]], b, caller) for b in decision["stories"]]
+    decision = (
+        agent_editor_in_chief(pitches, challenges, caller, strict=strict)
+        if pitches
+        else dict(title_fr="Veille sans nouveauté", title_en="A quiet morning", stories=[])
+    )
+    written = [
+        agent_write_and_critique(index[b["slug"]], b, caller, strict=strict)
+        for b in decision["stories"]
+    ]
+    stories = [s for s in written if s is not None]
     edition = dict(decision, date=date, stories=stories)
     session = dict(date=date, candidates=candidates, pitches=pitches, challenges=challenges,
-                   decision=decision, edition=edition)
+                   decision=decision, edition=edition, strict=strict)
     try:
         REPORTS.mkdir(parents=True, exist_ok=True)
         (REPORTS / f"newsroom-{date}.md").write_text(render_newsroom_minutes(session), encoding="utf-8")

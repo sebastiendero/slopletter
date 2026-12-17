@@ -124,3 +124,6 @@ footer{gap:14px}footer .brand{width:100%}
 .stat{padding:14px;border:1px solid #d6d3cb;border-radius:12px;text-align:center}
 .stat b{display:block;font-size:26px;line-height:1.1}
 .stat span{font-size:13px;opacity:.75}
+.signup{flex-wrap:wrap;gap:6px}
+.signup input{min-width:140px}
+.signup select{border:1px solid #d6d3cb;border-radius:5px;padding:9px 8px;background:#fff;font:inherit;font-size:13px;color:var(--ink)}

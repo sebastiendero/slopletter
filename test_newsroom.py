@@ -136,6 +136,16 @@ class NewsroomTests(unittest.TestCase):
         self.db.execute("DELETE FROM items")
         self.assertEqual(self.meeting()["edition"]["stories"], [])
 
+    def test_strict_mode_drops_killed_and_refuses_canned_fallback(self):
+        # Offline caller returns None -> strict mode must NOT publish canned fallback stories
+        session = newsroom.run_newsroom(self.db, now=NOW, fetch_live=False, strict=True)
+        self.assertEqual(session["edition"]["stories"], [])
+        # Even when Editor gets pitches, KILL verdicts are never resurrected in strict mode
+        pitches = [{"slug": "a", "slot": "morning_signal", "angle": "x"}]
+        challenges = [{"slug": "a", "verdict": "KILL", "objections": ["slop"], "must_mention": []}]
+        decision = newsroom.agent_editor_in_chief(pitches, challenges, lambda p: None, strict=True)
+        self.assertEqual(decision["stories"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,8 +15,8 @@
 {% if page=='home' %}
 <section class="hero" id="newsletter">
 <div class="copy">
-<h1>{{t('Toute l’IA.','All the AI.')}}<br><em>{{t('Sans le blabla.','Skip the slop.')}}</em></h1>
-<p>{{t('Chaque matin à 6h : repos en percée, startups YC, confrontations OSINT et outils par niveau — dans votre boîte mail ou branché en MCP sur votre agent.','Every morning at 6 AM: breakout repos, YC startups, OSINT cross-checks, and picks by experience level — in your inbox or wired to your AI agent via MCP.')}} <b>{{t('C’est gratuit.','It’s free.')}}</b></p>
+<h1>{{t('Le banc d’essai IA.','The daily AI lab.')}}<br><em>{{t('Sans le blabla.','Skip the slop.')}}</em></h1>
+<p>{{t('Par Sébastien — chaque matin à 6h, les repos en percée, startups YC et outils IA confrontés aux preuves terrain. En 5 minutes, dans votre boîte mail ou via MCP.','By Sébastien — every morning at 6 AM, breakout repos, YC startups, and AI tools cross-checked against real evidence. Five minutes in your inbox or via MCP.')}} <b>{{t('C’est gratuit.','It’s free.')}}</b></p>
 {{signup()}}
 <a class="link" href="{{base}}/issues/{{issue.id}}">{{t('Lire la dernière édition','Read the latest issue')}}</a> · <a class="link" href="{{base}}/agents">{{t('Brancher en MCP','Connect via MCP')}}</a>
 </div>
@@ -103,9 +103,10 @@
 </ul>
 {{sponsor_box(sponsor)}}
 {% elif page=='about' %}
-<h1>{{t('Pourquoi Slop Letter ?','Why Slop Letter?')}}</h1><p>{{t('Vous suivez déjà l’IA et vous avez quand même l’impression de manquer la moitié des sorties ? Nous aussi.','Already following AI and still feel like you miss half the launches? Same here.')}}</p>
-<p>{{t('On explore GitHub, Hugging Face, arXiv, Hacker News, Reddit et X. On regroupe les annonces, on remonte aux sources et on propose un test pour chaque outil.','We scan GitHub, Hugging Face, arXiv, Hacker News, Reddit and X. We group repeated announcements, trace the sources and suggest a test for each tool.')}}</p>
-<p>{{t('Le premier numéro repose sur la documentation des projets. Nous n’avons pas encore testé ces outils.','The first issue is based on project documentation. We haven’t tested these tools yet.')}}</p>
+<h1>{{t('Pourquoi Slop Letter ?','Why Slop Letter?')}}</h1>
+<p>{{t('Je m’appelle Sébastien. Comme vous, je suis l’IA tous les jours — et pourtant les 90 % de bruit sur X et LinkedIn rendent difficile de repérer ce qui mérite vraiment un essai.','I’m Sébastien. Like you, I follow AI every day — yet 90% of the noise on X and LinkedIn makes it hard to tell what actually deserves your time.')}}</p>
+<p>{{t('Slop Letter fonctionne comme un banc d’essai quotidien : nos collecteurs OSINT scannent GitHub, Y Combinator, Hacker News, Hugging Face, arXiv et Reddit, puis notre conférence de rédaction confronte chaque promesse (licence réelle, contributeurs, alternatives) avant publication.','Slop Letter runs as a daily testing bench: our OSINT collectors scan GitHub, Y Combinator, Hacker News, Hugging Face, arXiv and Reddit, then our editorial newsroom cross-checks every claim (real license, contributors, alternatives) before publishing.')}}</p>
+<p>{{t('Une remarque, un outil à démonter ou un retour terrain ? Écrivez directement à hello@slopletter.com — chaque réponse est lue par un humain.','Have a tip, a tool to stress-test, or field feedback? Email hello@slopletter.com — every reply is read by a human.')}}</p>
 {% elif page=='privacy' %}
 <h1>{{t('Confidentialité','Privacy')}}</h1>
 <p>{{t('Slop Letter conserve votre adresse, la langue choisie, la date de demande et le statut de votre inscription dans sa base locale. Ces données servent à gérer et envoyer la newsletter.','Slop Letter stores your address, language, request date and subscription status in its local database to manage and deliver the newsletter.')}}</p>

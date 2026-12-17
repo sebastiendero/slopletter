@@ -86,8 +86,10 @@ def init(path):
             ),
         )
         if os.getenv("VERCEL"):
-            public_snapshot.seed_daily_issue_into_letter_db(
-                db, ROOT / "public_data" / "daily_issue.json"
+            public_snapshot.seed_all_archived_issues(
+                db,
+                ROOT / "public_data" / "issues",
+                ROOT / "public_data" / "daily_issue.json",
             )
     db.close()
     os.chmod(path, 0o600)

@@ -51,7 +51,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scheduler_daily.py --run-now
 
-      - name: Export compact zero-PII public snapshot & 4-Agent Newsroom daily edition
+      - name: Export compact zero-PII public snapshot & strict 4-Agent Newsroom edition
         env:
           TZ: Europe/Paris
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -60,17 +60,24 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python public_snapshot.py --src-scout data/scout.db --out-dir public_data --days 14 --fetch-live --newsroom
+        run: python public_snapshot.py --src-scout data/scout.db --out-dir public_data --days 14 --fetch-live --newsroom --strict
 
-      - name: Commit fresh public OSINT snapshot to trigger Vercel auto-deploy
+      - name: Commit fresh public OSINT snapshot & durable archives to trigger Vercel auto-deploy
         run: |
           git config user.name "Slop Letter Bot"
           git config user.email "bot@slopletter.com"
-          git add public_data/scout.db public_data/daily_issue.json
+          git add public_data/scout.db public_data/daily_issue.json public_data/issues reports/newsroom-*.md 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(osint): update daily public OSINT snapshot [skip ci]"
             git push origin HEAD:main
           fi
+
+      - name: Verify live slopletter.com health before sending email
+        if: github.event_name == 'schedule'
+        run: |
+          sleep 15
+          curl -fsS https://slopletter.com/healthz | grep -q '"status":"ok"'
+          curl -fsS -o /dev/null https://slopletter.com/fr/
 
       - name: Send 06:00 AM Paris daily edition via Resend (skips if unconfigured)
         if: github.event_name == 'schedule'
