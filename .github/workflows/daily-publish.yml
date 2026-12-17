@@ -2,8 +2,8 @@ name: Auto OSINT Scan & Publish (Every 6h)
 
 on:
   schedule:
-    # Runs every 6 hours (00:00, 06:00, 12:00, 18:00 UTC) for fresh OSINT & 24h velocity
-    - cron: "0 */6 * * *"
+    # Covers 06:00 Europe/Paris in both summer (04:00 UTC) and winter (05:00 UTC) + regular 6h OSINT scans
+    - cron: "0 4,5,11,17,23 * * *"
   workflow_dispatch:
 
 permissions:
@@ -73,20 +73,20 @@ jobs:
           fi
 
       - name: Send 06:00 AM Paris daily edition via Resend (skips if unconfigured)
-        if: github.event_name == 'schedule' && github.event.schedule == '0 */6 * * *'
+        if: github.event_name == 'schedule'
         env:
           TZ: Europe/Paris
           SITE_URL: https://slopletter.com
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RESEND_AUDIENCE_ID: ${{ secrets.RESEND_AUDIENCE_ID }}
           EMAIL_SIGNING_SECRET: ${{ secrets.EMAIL_SIGNING_SECRET }}
-          RESEND_FROM: ${{ secrets.RESEND_FROM }}
+          RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL || secrets.RESEND_FROM }}
         run: |
           HOUR=$(date +%H)
-          if [ "$HOUR" = "06" ] || [ "$HOUR" = "07" ]; then
+          if [ "$HOUR" = "06" ]; then
             python broadcast_resend.py --send
           else
-            echo "Skipping broadcast outside 06:00 Paris window (current hour: $HOUR)"
+            echo "Skipping broadcast outside 06:00 Paris hour (current hour: $HOUR)"
           fi
 
       - name: Build static mirror for GitHub Pages

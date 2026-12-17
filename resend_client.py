@@ -71,8 +71,12 @@ class ResendClient:
         key = os.getenv("RESEND_API_KEY", "").strip()
         if not key:
             return None
-        return cls(key, os.getenv("RESEND_FROM_EMAIL") or DEFAULT_FROM,
-                   os.getenv("RESEND_AUDIENCE_ID"))
+        sender = (
+            os.getenv("RESEND_FROM_EMAIL")
+            or os.getenv("RESEND_FROM")
+            or DEFAULT_FROM
+        )
+        return cls(key, sender, os.getenv("RESEND_AUDIENCE_ID"))
 
     def _request(self, method, path, body=None):
         request = Request(

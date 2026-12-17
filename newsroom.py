@@ -12,7 +12,12 @@ import editorial_writer as writer
 import research_enricher
 
 ROOT = Path(__file__).resolve().parent
-CHARTER = (ROOT / "docs/EDITORIAL_CHARTER.md").read_text(encoding="utf-8")
+_CHARTER_PATH = ROOT / "docs/EDITORIAL_CHARTER.md"
+CHARTER = (
+    _CHARTER_PATH.read_text(encoding="utf-8")
+    if _CHARTER_PATH.is_file()
+    else "Slop Letter editorial charter: verified OSINT facts, zero slop, concrete 5-minute test."
+)
 REPORTS = ROOT / "reports"
 SLOTS = writer.SLOTS
 
