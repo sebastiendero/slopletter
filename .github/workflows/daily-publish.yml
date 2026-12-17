@@ -66,6 +66,23 @@ jobs:
             git push origin HEAD:main
           fi
 
+      - name: Send 06:00 AM Paris daily edition via Resend (skips if unconfigured)
+        if: github.event_name == 'schedule' && github.event.schedule == '0 */6 * * *'
+        env:
+          TZ: Europe/Paris
+          SITE_URL: https://slopletter.com
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_AUDIENCE_ID: ${{ secrets.RESEND_AUDIENCE_ID }}
+          EMAIL_SIGNING_SECRET: ${{ secrets.EMAIL_SIGNING_SECRET }}
+          RESEND_FROM: ${{ secrets.RESEND_FROM }}
+        run: |
+          HOUR=$(date +%H)
+          if [ "$HOUR" = "06" ] || [ "$HOUR" = "07" ]; then
+            python broadcast_resend.py --send
+          else
+            echo "Skipping broadcast outside 06:00 Paris window (current hour: $HOUR)"
+          fi
+
       - name: Build static mirror for GitHub Pages
         env:
           TZ: Europe/Paris

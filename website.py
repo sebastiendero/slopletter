@@ -12,6 +12,7 @@ import mcp_http
 import ops
 import public_snapshot
 import radar_ui
+import resend_client
 import sponsor_metrics
 import sponsors
 import subscribers
@@ -137,6 +138,7 @@ def create(path=DATABASE, editor=False):
         if (
             request.method == "POST"
             and request.path not in ("/mcp", "/webhooks/email")
+            and not re.match(r"^/(?:fr|en)/unsubscribe/[^/]+$", request.path)
             and request.headers.get("Origin") != request.host_url.rstrip("/")
         ):
             abort(403)
@@ -288,12 +290,44 @@ def create(path=DATABASE, editor=False):
                 )
                 g.db.execute("insert into mail(email,issue) values(?,0)", (email,))
             subscribers.upsert_profile(g.db, email, level=level, referred_by=referred_by)
+        client = resend_client.ResendClient.from_env()
+        secret = os.getenv("EMAIL_SIGNING_SECRET", "").strip()
+        if client and secret:
+            site = geo.origin(request.url_root)
+            confirm_tok = resend_client.sign_token(email, lang, level, secret, action="confirm")
+            unsub_tok = resend_client.sign_token(
+                email, lang, level, secret, action="unsubscribe", ttl_seconds=None
+            )
+            confirm_url = f"{site}/{lang}/confirm/{confirm_tok}"
+            unsub_url = f"{site}/{lang}/unsubscribe/{unsub_tok}"
+            subject = (
+                "Slop Letter · Confirm your subscription"
+                if lang == "en"
+                else "Slop Letter · Confirmez votre inscription"
+            )
+            text_body = (
+                f"Confirm your Slop Letter subscription: {confirm_url}\n\nUnsubscribe: {unsub_url}"
+                if lang == "en"
+                else f"Confirmez votre inscription Slop Letter : {confirm_url}\n\nSe désinscrire : {unsub_url}"
+            )
+            try:
+                client.send_email(
+                    email,
+                    subject,
+                    email_ops.render_confirm_html(lang, confirm_url, unsub_url),
+                    text_body,
+                    headers=email_ops.one_click_headers(unsub_url),
+                )
+            except Exception:
+                app.logger.exception("Resend confirmation email failed")
         return redirect(f"/{lang}/pending", 303)
 
     @app.get("/<lang>/pending")
     def pending(lang):
         return render_template(
-            "page.html", page="pending", local=not os.getenv("SMTP_HOST")
+            "page.html",
+            page="pending",
+            local=not (os.getenv("SMTP_HOST") or os.getenv("RESEND_API_KEY")),
         )
 
     @app.route(
@@ -301,21 +335,66 @@ def create(path=DATABASE, editor=False):
     )
     def manage(lang, action, token):
         r = g.db.execute("select * from readers where token=?", (token,)).fetchone()
-        if not r:
+        secret = os.getenv("EMAIL_SIGNING_SECRET", "").strip()
+        signed = (
+            resend_client.verify_token(token, secret, expected_action=action)
+            if (not r and secret)
+            else None
+        )
+        if not r and not signed:
             abort(404)
+        email = r["email"] if r else signed["email"]
+        level = signed["level"] if signed else "all"
+        unsub_token = token
         if request.method == "POST":
             with g.db:
                 if action == "confirm":
-                    g.db.execute("update readers set active=1 where token=?", (token,))
-                    g.db.execute(
-                        "delete from mail where issue=0 and email=?", (r["email"],)
-                    )
-                    subscribers.mark_confirmed(g.db, r["email"])
+                    if r:
+                        g.db.execute("update readers set active=1 where token=?", (token,))
+                        g.db.execute(
+                            "delete from mail where issue=0 and email=?", (email,)
+                        )
+                        subscribers.mark_confirmed(g.db, email)
                     action = "confirmed"
                 else:
-                    g.db.execute("delete from readers where token=?", (token,))
+                    if r:
+                        g.db.execute("delete from readers where token=?", (token,))
                     action = "removed"
-        return render_template("page.html", page=action, token=token)
+            client = resend_client.ResendClient.from_env()
+            if client:
+                try:
+                    if action == "confirmed":
+                        client.upsert_contact(email, lang=lang, level=level, unsubscribed=False)
+                        if secret:
+                            site = geo.origin(request.url_root)
+                            unsub_token = resend_client.sign_token(
+                                email, lang, level, secret, action="unsubscribe", ttl_seconds=None
+                            )
+                            unsub_url = f"{site}/{lang}/unsubscribe/{unsub_token}"
+                            latest_url = f"{site}/{lang}/"
+                            agents_url = f"{site}/{lang}/agents"
+                            subject = (
+                                "Welcome to Slop Letter"
+                                if lang == "en"
+                                else "Bienvenue sur Slop Letter"
+                            )
+                            text_body = (
+                                f"You're subscribed to Slop Letter.\nLatest: {latest_url}\nMCP/Agents: {agents_url}\nUnsubscribe: {unsub_url}"
+                                if lang == "en"
+                                else f"Votre inscription Slop Letter est confirmée.\nDernière édition : {latest_url}\nMCP/Agents : {agents_url}\nSe désinscrire : {unsub_url}"
+                            )
+                            client.send_email(
+                                email,
+                                subject,
+                                email_ops.render_welcome_html(lang, latest_url, agents_url, unsub_url),
+                                text_body,
+                                headers=email_ops.one_click_headers(unsub_url),
+                            )
+                    elif action == "removed":
+                        client.unsubscribe_contact(email)
+                except Exception:
+                    app.logger.exception("Resend contact sync failed")
+        return render_template("page.html", page=action, token=unsub_token)
 
     @app.get("/r/<int:sid>")
     def sponsor_redirect(sid):

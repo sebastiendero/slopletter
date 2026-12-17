@@ -9,7 +9,7 @@
 {% if jsonld %}<script type="application/ld+json">{{jsonld|tojson}}</script>{% endif %}
 <script defer src="/static/site.js"></script></head><body>
 {% macro signup() %}
-<form method="post" class="signup" action="{{base}}/subscribe"><input type="email" name="email" required maxlength="254" autocomplete="email" aria-label="Email" placeholder="{{t('Votre adresse mail','Your email address')}}"><button>{{t('S’inscrire','Subscribe')}}</button></form>
+<form method="post" class="signup" action="{{base}}/subscribe"><input type="hidden" name="ref" value="{{request.args.get('ref','')}}"><input type="email" name="email" required maxlength="254" autocomplete="email" aria-label="Email" placeholder="{{t('Votre adresse mail','Your email address')}}"><button>{{t('S’inscrire','Subscribe')}}</button></form>
 {% endmacro %}
 <main>
 <header><a href="{{base}}/" class="brand">{% include 'logo.html' %}</a>
