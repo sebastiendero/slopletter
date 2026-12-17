@@ -126,6 +126,7 @@ class SchedulerTests(unittest.TestCase):
         calls.build.return_value = {"morning_signal": "Atlas"}
         modules = {
             "osint_sources": SimpleNamespace(collect_all=calls.collect),
+            "osint_feeds": SimpleNamespace(collect_extended=calls.feeds),
             "scout": SimpleNamespace(run=calls.run),
             "signals_repo": SimpleNamespace(refresh=calls.refresh),
             "confrontation": SimpleNamespace(
@@ -138,7 +139,7 @@ class SchedulerTests(unittest.TestCase):
             report = daily.run_daily_pipeline(self.root, now)
             self.assertEqual(report["status"], "ok")
             self.assertEqual(
-                [c[0] for c in calls.mock_calls], ["collect", "run", "refresh", "build"]
+                [c[0] for c in calls.mock_calls], ["collect", "feeds", "run", "refresh", "build"]
             )
             self.assertEqual(calls.build.call_args.args[1], int(now.timestamp()))
             calls.collect.side_effect = TimeoutError("offline")

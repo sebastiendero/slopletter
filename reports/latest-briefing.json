@@ -1,6 +1,6 @@
 {
   "date": "2026-12-17",
-  "generated_at": "2026-12-17T06:00:01+01:00",
+  "generated_at": "2026-12-17T12:21:08+01:00",
   "edition_time": "06:00",
   "morning_signal": null,
   "breakouts_and_startups": [
@@ -11,11 +11,11 @@
         "github_emerging": "https://github.com/walidboulanouar/freefall"
       },
       "first": 1797445289,
-      "latest": 1797373301,
+      "latest": 1797489811,
       "priority": 2,
-      "title": "walidboulanouar/freefall v0.2.0",
+      "title": "walidboulanouar/freefall v0.3.0",
       "body": "New stable release",
-      "score": 14,
+      "score": 15,
       "is_startup": false,
       "switching": true,
       "aliases": [
@@ -23,22 +23,22 @@
       ],
       "repo_created": 1797293015,
       "meta": {
-        "stars": 20183,
+        "stars": 22656,
         "language": "Python"
       },
       "signal": "Breakout",
       "mentions": 0,
       "delta": null,
-      "stars": 20183,
-      "reason": "20,183 stars · 3,636 forks · No daily comparison yet · Created within 7 days · Release v0.2.0 · 12 linked authors in 50 sampled commits this week",
-      "release_url": "https://github.com/walidboulanouar/freefall/releases/tag/v0.2.0",
+      "stars": 22656,
+      "reason": "22,656 stars · 4,083 forks · No daily comparison yet · Created within 7 days · Release v0.3.0 · 12 linked authors in 51 sampled commits this week",
+      "release_url": "https://github.com/walidboulanouar/freefall/releases/tag/v0.3.0",
       "activity": "",
-      "observed": "17 Dec 05:00 UTC",
+      "observed": "17 Dec 11:21 UTC",
       "qualified": true,
-      "forks": 3636,
+      "forks": 4083,
       "age_days": 2,
       "contributors": 12,
-      "commits": 50,
+      "commits": 51,
       "source_families": [
         "github"
       ],
@@ -51,51 +51,7 @@
       "compound_signals": [
         "switching_chatter"
       ],
-      "confrontation_note": "GitHub · 20,183★ · switching discussed · recent release · 12 contributors. No independent coverage yet."
-    },
-    {
-      "topic": "https://github.com/future-agi/omega",
-      "links": {
-        "github": "https://github.com/future-agi/omega",
-        "github_emerging": "https://github.com/future-agi/omega"
-      },
-      "first": 1797445289,
-      "latest": 1796887496,
-      "priority": 2,
-      "title": "future-agi/omega",
-      "body": "Next-generation open-source framework for long-running, self-improving autonomous AI agents and agent teams (Apache-2.0)",
-      "score": 11,
-      "is_startup": false,
-      "switching": false,
-      "repo_created": 1796887496,
-      "meta": {
-        "stars": 1521,
-        "language": "TypeScript"
-      },
-      "signal": "Breakout",
-      "mentions": 0,
-      "delta": null,
-      "stars": 1521,
-      "reason": "1,521 stars · 52 forks · No daily comparison yet · Created within 7 days · Release v1.4.1 · 3 linked authors in 100 sampled commits this week",
-      "release_url": "https://github.com/future-agi/omega/releases/tag/v1.4.1",
-      "activity": "",
-      "observed": "17 Dec 05:00 UTC",
-      "qualified": true,
-      "forks": 52,
-      "age_days": 6,
-      "contributors": 3,
-      "commits": 100,
-      "source_families": [
-        "github"
-      ],
-      "level_reason": "Developer tooling or integration workflow",
-      "level": "practitioner",
-      "maturity": "emerging",
-      "hype_score": 50,
-      "substance_score": 70,
-      "verdict": "under_the_radar",
-      "compound_signals": [],
-      "confrontation_note": "GitHub · 1,521★ · recent release · 3 contributors. No independent coverage yet."
+      "confrontation_note": "GitHub · 22,656★ · switching discussed · recent release · 12 contributors. No independent coverage yet."
     },
     {
       "topic": "https://github.com/agentjams/agentjam",
@@ -161,6 +117,51 @@
       "switching": false,
       "aliases": [
         "Pandra"
+      ],
+      "signal": "Unchecked",
+      "mentions": 1,
+      "delta": null,
+      "stars": null,
+      "reason": "",
+      "release_url": "",
+      "activity": "",
+      "qualified": false,
+      "forks": null,
+      "age_days": null,
+      "contributors": null,
+      "commits": null,
+      "source_families": [
+        "github",
+        "hn"
+      ],
+      "level_reason": "General technical topic without a clear skill indicator",
+      "level": "practitioner",
+      "maturity": "emerging",
+      "hype_score": 20,
+      "substance_score": 32,
+      "verdict": "under_the_radar",
+      "compound_signals": [],
+      "confrontation_note": "GitHub, HN. Multiple sources, adoption still unverified."
+    },
+    {
+      "topic": "https://github.com/inoion/stream-next-fest",
+      "title": "Show HN: I read 42,793 Steam demo pages; over 1 in 5 disclose generative AI",
+      "body": "",
+      "first": 1797506468,
+      "latest": 1797506468,
+      "score": 3,
+      "priority": -1,
+      "links": {
+        "launch_hn": "https://news.ycombinator.com/item?id=50933884"
+      },
+      "is_startup": true,
+      "meta": {
+        "site": "https://github.com/inoion/Stream-Next-Fest",
+        "repo_url": "https://github.com/inoion/Stream-Next-Fest"
+      },
+      "switching": false,
+      "aliases": [
+        "I read 42,793 Steam demo pages; over 1 in 5 disclose generative AI"
       ],
       "signal": "Unchecked",
       "mentions": 1,
@@ -281,84 +282,96 @@
       "confrontation_note": "arXiv, GitHub. The paper links to an implementation."
     },
     {
-      "topic": "https://github.com/getminibrain/minibrain",
+      "topic": "https://github.com/jingwang-ru/icdm2026_feature-selection-for-trajectory-inference",
+      "title": "Feature Selection for Trajectory Inference",
+      "body": "Many high-stakes prediction problems produce an output that is not a single number but a trajectory, such as the recovery curve of a patient, the movement of the stock market, or the progression of the solar cycle. The measured features arrive in groups, are noisy, and contain only a few signals that actually drive the trajectory. To this end, we propose TRACE (TRajectory-Aligned Coupled Encoder), which selects the discriminative feature groups that recover the entire correlated response. Our pipeline consists of a teacher network that encodes the trajectory, a group-sparse student network that selects and encodes feature groups, and a shared decoder that recovers the full curve. To capture cross-visit dependence we use a covariance-weighted loss, together with a cross-fitted AIPW target for missing data. To our knowledge, this is the first method to make group selection against a correlated trajectory both provable and missingness-aware. We prove a finite-sample budget-oracle excess-risk bound, a deterministic alignment-to-reconstruction bound, and a population double-robustness guarantee for the group-selection objective under a fixed affine teacher. Experiments on simulations, a real-world Long COVID cohort, and the sunspot benchmark emphasize both the value of group-structured trajectory selection and the evaluation design of TRACE. Code is available at https://github.com/JingWang-RU/ICDM2026_Feature-Selection-for-Trajectory-Inference.",
+      "first": 1797506468,
+      "latest": 1797445187,
+      "score": 0,
+      "priority": -1,
       "links": {
-        "reddit": "https://www.reddit.com/r/LocalLLaMA/comments/1yme52o/minibrain_train_evaluate_and_run_your_own_ai"
+        "arxiv": "https://arxiv.org/abs/2612.27113v1"
       },
-      "first": 1797445289,
-      "latest": 1797439358,
-      "priority": 0,
-      "title": "minibrain: Train, evaluate and run your own AI models (Apache-2.0)",
-      "body": "Disclosure: I'm the author.\n\nminibrain (https://github.com/getminibrain/minibrain) is an open-source (Apache-2.0) platform for the full fine-tuning / post-training loop of open models (Data -> Baseline Eval -> Training -> Eval -> Serve).\n\nIt supports fine-tuning open models of any size (LoRA, QLoRA, full, DPO, GRPO) and serving via SGLang, vLLM, MLX, transformers, or llama.cpp.\n\nIt has a web UI, runs offline on one machine or deploys across GPU pools.\n\nYou can try it with one command:\n$ curl -LsSf https://getminibrain.com/install.sh | sh\nAfter install, you can also run the check command to see what fits your hardware:\n$ minibrain check\nDocs at: https://getminibrain.com/docs\n\nOr if you're interested to see how it works: https://getminibrain.com/docs/reference/architecture\n\nAlso, in case you're looking to migrate off OpenAI fine-tuning (which ended yesterday), there is a migration guide here: https://getminibrain.com/migrate/openai\n\nWould love to hear what you think or what's missing fo…",
-      "score": 9,
       "is_startup": false,
-      "switching": true,
-      "signal": "Watch",
-      "mentions": 1,
+      "meta": {
+        "paper_has_code": true,
+        "code_urls": [
+          "https://github.com/JingWang-RU/ICDM2026_Feature-Selection-for-Trajectory-Inference"
+        ]
+      },
+      "switching": false,
+      "signal": "Unchecked",
+      "mentions": 0,
       "delta": null,
-      "stars": 1,
-      "reason": "1 stars · 0 forks · No daily comparison yet · 1 community feed",
+      "stars": null,
+      "reason": "",
       "release_url": "",
       "activity": "",
-      "observed": "17 Dec 05:00 UTC",
       "qualified": false,
-      "forks": 0,
-      "age_days": 48,
+      "forks": null,
+      "age_days": null,
       "contributors": null,
       "commits": null,
       "source_families": [
-        "github",
-        "reddit"
+        "arxiv",
+        "github"
       ],
       "level_reason": "Research or low-level model engineering",
       "level": "advanced",
       "maturity": "emerging",
-      "hype_score": 20,
+      "hype_score": 0,
       "substance_score": 32,
       "verdict": "under_the_radar",
       "compound_signals": [
-        "switching_chatter"
+        "paper_to_code"
       ],
-      "confrontation_note": "GitHub, Reddit · 1★ · switching discussed. Multiple sources, adoption still unverified."
+      "confrontation_note": "arXiv, GitHub. The paper links to an implementation."
     },
     {
-      "topic": "https://github.com/intentee/paddler",
+      "topic": "https://github.com/sudomakeinstall/ftidir",
+      "title": "Fast 4D Image Registration with Time-Conditioned Implicit Neural Representations",
+      "body": "Registration with implicit neural representations (INRs) has been extended from image pairs to image sequences; one such extension, Temporal-IDIR, conditions a single displacement-field network on time. However, its network is large (five hidden layers of 512 units) and slow to optimize, and the contributions of its design features have not been systematically investigated. We build Fast Temporal-IDIR (ftIDIR), a time-conditioned INR, up from a minimal base by greedy forward selection with objective rules, then tune it for speed and minimal folding within a small accuracy margin, using a public 4D lung CT dataset (DIR-Lab; 10 subjects). We test ftIDIR on two held-out datasets: a second public 4D lung CT dataset (POPI; 6 subjects) and an in-house 4D cardiac CT angiography (CCTA) dataset (7 subjects). Our network (0.14 M vs 1.1 M parameters) trains in 41 s per subject on both POPI and CCTA, 29x and 49x faster than Temporal-IDIR. On POPI, our landmark error between end inspiration and end expiration does not differ significantly from Temporal-IDIR's (0.93 vs 0.91 mm) and is significantly lower when landmarks are tracked through consecutive phases (0.92 vs 1.08 mm). On CCTA, ours achieves a higher mean Dice for labels propagated from end diastole to end systole (0.90 vs 0.88), significantly so when tracked through consecutive phases, and a significantly lower 95th-percentile Hausdorff distance when registered directly (3.8 vs 5.8 mm). Without its chain loss, Temporal-IDIR is still 8.8x slower than ours. In the worst subject, ftIDIR folds fewer voxels than Temporal-IDIR on both POPI (0.0096% vs 0.18%) and CCTA (0.00094% vs 0.39%). Thus, ftIDIR is never significantly less accurate than Temporal-IDIR on either held-out dataset, and is significantly more accurate on several measures, at a fraction of its training time and with less folding. Code: https://github.com/sudomakeinstall/ftIDIR",
+      "first": 1797506468,
+      "latest": 1797444643,
+      "score": 0,
+      "priority": -1,
       "links": {
-        "reddit": "https://www.reddit.com/r/LocalLLaMA/comments/1ymschz/mist_open_source_serve_both_completions_and"
+        "arxiv": "https://arxiv.org/abs/2612.27099v1"
       },
-      "first": 1797483601,
-      "latest": 1797476985,
-      "priority": 0,
-      "title": "Mist (Open Source) -  Serve both completions and decisions from a single Qwen4 instance (faster than Basalt at a scale, better results than Jev)",
-      "body": "Mist is optimized for throughput, making it faster than Basalt at scale (Mist is optimized for handling as many agents as possible, it is slower at lower concurrency). It’s also more accurate than Jev (at least according to Jev-Hard benchmark).\n\nIt uses Qwen’s weights and can activate Qwen’s thinking mode when confidence falls below a predefined threshold. I call this feature \"Enhanced Thinking\".\n\nMist is a much more specialized version of my previous project, Paddler (https://github.com/intentee/paddler).\n\nMist's repo: https://github.com/intentee/mist Docs and landing page: https://mist.intentee.com/",
-      "score": 9,
       "is_startup": false,
+      "meta": {
+        "paper_has_code": true,
+        "code_urls": [
+          "https://github.com/sudomakeinstall/ftIDIR"
+        ]
+      },
       "switching": false,
-      "signal": "Watch",
-      "mentions": 1,
+      "signal": "Unchecked",
+      "mentions": 0,
       "delta": null,
-      "stars": 1702,
-      "reason": "1,702 stars · 98 forks · No daily comparison yet · 1 community feed · 0 linked authors in 0 sampled commits this week",
+      "stars": null,
+      "reason": "",
       "release_url": "",
       "activity": "",
-      "observed": "17 Dec 05:00 UTC",
       "qualified": false,
-      "forks": 98,
-      "age_days": 963,
-      "contributors": 0,
-      "commits": 0,
+      "forks": null,
+      "age_days": null,
+      "contributors": null,
+      "commits": null,
       "source_families": [
-        "github",
-        "reddit"
+        "arxiv",
+        "github"
       ],
       "level_reason": "Research or low-level model engineering",
       "level": "advanced",
-      "maturity": "established",
-      "hype_score": 70,
+      "maturity": "emerging",
+      "hype_score": 0,
       "substance_score": 32,
-      "verdict": "hype_watch",
-      "compound_signals": [],
-      "confrontation_note": "GitHub, Reddit · 1,702★ · 0 contributors. Attention outpaces evidence of adoption."
+      "verdict": "under_the_radar",
+      "compound_signals": [
+        "paper_to_code"
+      ],
+      "confrontation_note": "arXiv, GitHub. The paper links to an implementation."
     }
   ],
   "by_level": {
@@ -379,16 +392,16 @@
         "signal": "Release",
         "mentions": 0,
         "delta": null,
-        "stars": 190420,
-        "reason": "190,420 stars · 19,655 forks · No daily comparison yet · Release v0.40.23 · 10 linked authors in 52 sampled commits this week",
+        "stars": 190456,
+        "reason": "190,456 stars · 19,661 forks · No daily comparison yet · Release v0.40.23 · 11 linked authors in 53 sampled commits this week",
         "release_url": "https://github.com/ollama/ollama/releases/tag/v0.40.23",
         "activity": "",
-        "observed": "17 Dec 05:00 UTC",
+        "observed": "17 Dec 11:21 UTC",
         "qualified": true,
-        "forks": 19655,
+        "forks": 19661,
         "age_days": 1269,
-        "contributors": 10,
-        "commits": 52,
+        "contributors": 11,
+        "commits": 53,
         "source_families": [
           "github"
         ],
@@ -399,7 +412,45 @@
         "substance_score": 85,
         "verdict": "established_mover",
         "compound_signals": [],
-        "confrontation_note": "GitHub · 190,420★ · recent release · 10 contributors. No independent coverage yet."
+        "confrontation_note": "GitHub · 190,456★ · recent release · 11 contributors. No independent coverage yet."
+      },
+      {
+        "topic": "https://github.com/open-webui/open-webui",
+        "links": {
+          "release": "https://github.com/open-webui/open-webui"
+        },
+        "first": 1797506468,
+        "latest": 1797498647,
+        "priority": 0,
+        "title": "open-webui/open-webui v0.14.1",
+        "body": "New stable release",
+        "score": 9,
+        "is_startup": false,
+        "switching": false,
+        "signal": "Release",
+        "mentions": 0,
+        "delta": null,
+        "stars": 161319,
+        "reason": "161,319 stars · 23,383 forks · No daily comparison yet · Release v0.14.1 · 3 linked authors in 100 sampled commits this week",
+        "release_url": "https://github.com/open-webui/open-webui/releases/tag/v0.14.1",
+        "activity": "",
+        "observed": "17 Dec 11:21 UTC",
+        "qualified": true,
+        "forks": 23383,
+        "age_days": 1167,
+        "contributors": 3,
+        "commits": 100,
+        "source_families": [
+          "github"
+        ],
+        "level_reason": "Accessible app, interface or starter kit",
+        "level": "beginner",
+        "maturity": "established",
+        "hype_score": 50,
+        "substance_score": 70,
+        "verdict": "established_mover",
+        "compound_signals": [],
+        "confrontation_note": "GitHub · 161,319★ · recent release · 3 contributors. No independent coverage yet."
       },
       {
         "topic": "https://github.com/yazinsai/localgpt",
@@ -417,14 +468,14 @@
         "signal": "Watch",
         "mentions": 1,
         "delta": null,
-        "stars": 43,
-        "reason": "43 stars · 3 forks · No daily comparison yet · 1 community feed",
+        "stars": 44,
+        "reason": "44 stars · 3 forks · No daily comparison yet · 1 community feed",
         "release_url": "",
         "activity": "",
-        "observed": "17 Dec 05:00 UTC",
+        "observed": "17 Dec 11:21 UTC",
         "qualified": false,
         "forks": 3,
-        "age_days": 1,
+        "age_days": 2,
         "contributors": null,
         "commits": null,
         "source_families": [
@@ -438,45 +489,7 @@
         "substance_score": 32,
         "verdict": "under_the_radar",
         "compound_signals": [],
-        "confrontation_note": "GitHub, HN · 43★. Multiple sources, adoption still unverified."
-      },
-      {
-        "topic": "https://github.com/tianyucodings/nanoskydive",
-        "links": {
-          "github": "https://github.com/tianyucodings/nanoskydive"
-        },
-        "first": 1797445289,
-        "latest": 1797373269,
-        "priority": 2,
-        "title": "TianyuCodings/NanoSkydive",
-        "body": "A nano Skydive for macOS and Linux: two off-the-shelf vision models and one tiny loop that drive your desktop, a web page or a robot arm. ~900 lines, no app, no training.",
-        "score": 11,
-        "is_startup": false,
-        "switching": false,
-        "signal": "Breakout",
-        "mentions": 0,
-        "delta": null,
-        "stars": 120,
-        "reason": "120 stars · 6 forks · No daily comparison yet · Created within 7 days",
-        "release_url": "",
-        "activity": "",
-        "observed": "17 Dec 05:00 UTC",
-        "qualified": true,
-        "forks": 6,
-        "age_days": 1,
-        "contributors": null,
-        "commits": null,
-        "source_families": [
-          "github"
-        ],
-        "level_reason": "Accessible app, interface or starter kit",
-        "level": "beginner",
-        "maturity": "emerging",
-        "hype_score": 4,
-        "substance_score": 20,
-        "verdict": "under_the_radar",
-        "compound_signals": [],
-        "confrontation_note": "GitHub · 120★. No independent coverage yet."
+        "confrontation_note": "GitHub, HN · 44★. Multiple sources, adoption still unverified."
       }
     ],
     "practitioner": [
@@ -487,11 +500,11 @@
           "github_emerging": "https://github.com/walidboulanouar/freefall"
         },
         "first": 1797445289,
-        "latest": 1797373301,
+        "latest": 1797489811,
         "priority": 2,
-        "title": "walidboulanouar/freefall v0.2.0",
+        "title": "walidboulanouar/freefall v0.3.0",
         "body": "New stable release",
-        "score": 14,
+        "score": 15,
         "is_startup": false,
         "switching": true,
         "aliases": [
@@ -499,22 +512,22 @@
         ],
         "repo_created": 1797293015,
         "meta": {
-          "stars": 20183,
+          "stars": 22656,
           "language": "Python"
         },
         "signal": "Breakout",
         "mentions": 0,
         "delta": null,
-        "stars": 20183,
-        "reason": "20,183 stars · 3,636 forks · No daily comparison yet · Created within 7 days · Release v0.2.0 · 12 linked authors in 50 sampled commits this week",
-        "release_url": "https://github.com/walidboulanouar/freefall/releases/tag/v0.2.0",
+        "stars": 22656,
+        "reason": "22,656 stars · 4,083 forks · No daily comparison yet · Created within 7 days · Release v0.3.0 · 12 linked authors in 51 sampled commits this week",
+        "release_url": "https://github.com/walidboulanouar/freefall/releases/tag/v0.3.0",
         "activity": "",
-        "observed": "17 Dec 05:00 UTC",
+        "observed": "17 Dec 11:21 UTC",
         "qualified": true,
-        "forks": 3636,
+        "forks": 4083,
         "age_days": 2,
         "contributors": 12,
-        "commits": 50,
+        "commits": 51,
         "source_families": [
           "github"
         ],
@@ -527,45 +540,7 @@
         "compound_signals": [
           "switching_chatter"
         ],
-        "confrontation_note": "GitHub · 20,183★ · switching discussed · recent release · 12 contributors. No independent coverage yet."
-      },
-      {
-        "topic": "https://github.com/ggml-org/llama.cpp",
-        "links": {
-          "release": "https://github.com/ggml-org/llama.cpp"
-        },
-        "first": 1797449550,
-        "latest": 1797418374,
-        "priority": 0,
-        "title": "ggml-org/llama.cpp v1.2.0",
-        "body": "New stable release",
-        "score": 9,
-        "is_startup": false,
-        "switching": false,
-        "signal": "Release",
-        "mentions": 0,
-        "delta": null,
-        "stars": 139464,
-        "reason": "139,464 stars · 27,310 forks · No daily comparison yet · Release v1.2.0 · 55 linked authors in 100 sampled commits this week",
-        "release_url": "https://github.com/ggml-org/llama.cpp/releases/tag/v1.2.0",
-        "activity": "",
-        "observed": "17 Dec 05:00 UTC",
-        "qualified": true,
-        "forks": 27310,
-        "age_days": 1377,
-        "contributors": 55,
-        "commits": 100,
-        "source_families": [
-          "github"
-        ],
-        "level_reason": "General technical topic without a clear skill indicator",
-        "level": "practitioner",
-        "maturity": "established",
-        "hype_score": 50,
-        "substance_score": 85,
-        "verdict": "established_mover",
-        "compound_signals": [],
-        "confrontation_note": "GitHub · 139,464★ · recent release · 55 contributors. No independent coverage yet."
+        "confrontation_note": "GitHub · 22,656★ · switching discussed · recent release · 12 contributors. No independent coverage yet."
       },
       {
         "topic": "https://github.com/langchain-ai/langchain",
@@ -583,16 +558,16 @@
         "signal": "Release",
         "mentions": 0,
         "delta": null,
-        "stars": 150890,
-        "reason": "150,890 stars · 25,317 forks · No daily comparison yet · Release langchain==1.7.0 · 10 linked authors in 40 sampled commits this week",
+        "stars": 150899,
+        "reason": "150,899 stars · 25,317 forks · No daily comparison yet · Release langchain==1.7.0 · 11 linked authors in 45 sampled commits this week",
         "release_url": "https://github.com/langchain-ai/langchain/releases/tag/langchain%3D%3D1.7.0",
         "activity": "",
-        "observed": "17 Dec 05:00 UTC",
+        "observed": "17 Dec 11:21 UTC",
         "qualified": true,
         "forks": 25317,
         "age_days": 1522,
-        "contributors": 10,
-        "commits": 40,
+        "contributors": 11,
+        "commits": 45,
         "source_families": [
           "github"
         ],
@@ -603,7 +578,45 @@
         "substance_score": 85,
         "verdict": "established_mover",
         "compound_signals": [],
-        "confrontation_note": "GitHub · 150,890★ · recent release · 10 contributors. No independent coverage yet."
+        "confrontation_note": "GitHub · 150,899★ · recent release · 11 contributors. No independent coverage yet."
+      },
+      {
+        "topic": "https://github.com/huggingface/transformers",
+        "links": {
+          "release": "https://github.com/huggingface/transformers"
+        },
+        "first": 1797449550,
+        "latest": 1797003495,
+        "priority": 0,
+        "title": "huggingface/transformers v5.27.1",
+        "body": "New stable release",
+        "score": 5,
+        "is_startup": false,
+        "switching": false,
+        "signal": "Release",
+        "mentions": 0,
+        "delta": null,
+        "stars": 169943,
+        "reason": "169,943 stars · 35,521 forks · No daily comparison yet · Release v5.27.1 · 52 linked authors in 100 sampled commits this week",
+        "release_url": "https://github.com/huggingface/transformers/releases/tag/v5.27.1",
+        "activity": "",
+        "observed": "17 Dec 11:21 UTC",
+        "qualified": true,
+        "forks": 35521,
+        "age_days": 2970,
+        "contributors": 52,
+        "commits": 100,
+        "source_families": [
+          "github"
+        ],
+        "level_reason": "General technical topic without a clear skill indicator",
+        "level": "practitioner",
+        "maturity": "established",
+        "hype_score": 50,
+        "substance_score": 85,
+        "verdict": "established_mover",
+        "compound_signals": [],
+        "confrontation_note": "GitHub · 169,943★ · recent release · 52 contributors. No independent coverage yet."
       }
     ],
     "advanced": [
@@ -627,10 +640,10 @@
         "reason": "1 stars · 0 forks · No daily comparison yet · 1 community feed",
         "release_url": "",
         "activity": "",
-        "observed": "17 Dec 05:00 UTC",
+        "observed": "17 Dec 11:21 UTC",
         "qualified": false,
         "forks": 0,
-        "age_days": 48,
+        "age_days": 49,
         "contributors": null,
         "commits": null,
         "source_families": [
@@ -695,50 +708,57 @@
         "confrontation_note": "arXiv, GitHub. The paper links to an implementation."
       },
       {
-        "topic": "https://github.com/intentee/paddler",
+        "topic": "https://github.com/jingwang-ru/icdm2026_feature-selection-for-trajectory-inference",
+        "title": "Feature Selection for Trajectory Inference",
+        "body": "Many high-stakes prediction problems produce an output that is not a single number but a trajectory, such as the recovery curve of a patient, the movement of the stock market, or the progression of the solar cycle. The measured features arrive in groups, are noisy, and contain only a few signals that actually drive the trajectory. To this end, we propose TRACE (TRajectory-Aligned Coupled Encoder), which selects the discriminative feature groups that recover the entire correlated response. Our pipeline consists of a teacher network that encodes the trajectory, a group-sparse student network that selects and encodes feature groups, and a shared decoder that recovers the full curve. To capture cross-visit dependence we use a covariance-weighted loss, together with a cross-fitted AIPW target for missing data. To our knowledge, this is the first method to make group selection against a correlated trajectory both provable and missingness-aware. We prove a finite-sample budget-oracle excess-risk bound, a deterministic alignment-to-reconstruction bound, and a population double-robustness guarantee for the group-selection objective under a fixed affine teacher. Experiments on simulations, a real-world Long COVID cohort, and the sunspot benchmark emphasize both the value of group-structured trajectory selection and the evaluation design of TRACE. Code is available at https://github.com/JingWang-RU/ICDM2026_Feature-Selection-for-Trajectory-Inference.",
+        "first": 1797506468,
+        "latest": 1797445187,
+        "score": 0,
+        "priority": -1,
         "links": {
-          "reddit": "https://www.reddit.com/r/LocalLLaMA/comments/1ymschz/mist_open_source_serve_both_completions_and"
+          "arxiv": "https://arxiv.org/abs/2612.27113v1"
         },
-        "first": 1797483601,
-        "latest": 1797476985,
-        "priority": 0,
-        "title": "Mist (Open Source) -  Serve both completions and decisions from a single Qwen4 instance (faster than Basalt at a scale, better results than Jev)",
-        "body": "Mist is optimized for throughput, making it faster than Basalt at scale (Mist is optimized for handling as many agents as possible, it is slower at lower concurrency). It’s also more accurate than Jev (at least according to Jev-Hard benchmark).\n\nIt uses Qwen’s weights and can activate Qwen’s thinking mode when confidence falls below a predefined threshold. I call this feature \"Enhanced Thinking\".\n\nMist is a much more specialized version of my previous project, Paddler (https://github.com/intentee/paddler).\n\nMist's repo: https://github.com/intentee/mist Docs and landing page: https://mist.intentee.com/",
-        "score": 9,
         "is_startup": false,
+        "meta": {
+          "paper_has_code": true,
+          "code_urls": [
+            "https://github.com/JingWang-RU/ICDM2026_Feature-Selection-for-Trajectory-Inference"
+          ]
+        },
         "switching": false,
-        "signal": "Watch",
-        "mentions": 1,
+        "signal": "Unchecked",
+        "mentions": 0,
         "delta": null,
-        "stars": 1702,
-        "reason": "1,702 stars · 98 forks · No daily comparison yet · 1 community feed · 0 linked authors in 0 sampled commits this week",
+        "stars": null,
+        "reason": "",
         "release_url": "",
         "activity": "",
-        "observed": "17 Dec 05:00 UTC",
         "qualified": false,
-        "forks": 98,
-        "age_days": 963,
-        "contributors": 0,
-        "commits": 0,
+        "forks": null,
+        "age_days": null,
+        "contributors": null,
+        "commits": null,
         "source_families": [
-          "github",
-          "reddit"
+          "arxiv",
+          "github"
         ],
         "level_reason": "Research or low-level model engineering",
         "level": "advanced",
-        "maturity": "established",
-        "hype_score": 70,
+        "maturity": "emerging",
+        "hype_score": 0,
         "substance_score": 32,
-        "verdict": "hype_watch",
-        "compound_signals": [],
-        "confrontation_note": "GitHub, Reddit · 1,702★ · 0 contributors. Attention outpaces evidence of adoption."
+        "verdict": "under_the_radar",
+        "compound_signals": [
+          "paper_to_code"
+        ],
+        "confrontation_note": "arXiv, GitHub. The paper links to an implementation."
       }
     ]
   },
   "stats": {
-    "scanned_items": 421,
-    "compound_signals": 11,
-    "startups": 82,
-    "confrontations": 47
+    "scanned_items": 534,
+    "compound_signals": 18,
+    "startups": 93,
+    "confrontations": 59
   }
 }

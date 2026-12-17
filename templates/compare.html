@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<article>
+  <a href="{{base}}/radar">← {{t('Radar OSINT','OSINT radar')}}</a>
+  <h1>{{t('Comparer deux','Compare two')}} <em>{{t('projets','projects')}}</em></h1>
+  <p class="lead">{{t('Saisissez deux noms de projets ou liens GitHub présents dans le radar.', 'Enter two project names or GitHub links from the radar.')}}</p>
+  <form action="{{base}}/compare" method="get">
+    {% for key, value in [('a',a),('b',b)] %}
+      {% set label = t('Projet ','Project ') + key|upper %}
+      <input name="{{key}}" value="{{value}}" required aria-label="{{label}}" placeholder="{{label}}">
+    {% endfor %}
+    <button>{{t('Comparer','Compare')}}</button>
+  </form>
+  <div class="tag">
+    {% for left, right in presets %}
+      <a href="{{base}}/compare?a={{left}}&amp;b={{right}}">{{left}} vs {{right}}</a>{% if not loop.last %} · {% endif %}
+    {% endfor %}
+  </div>
+  {% if a and b %}
+    {% if not result %}
+      <aside>{{t('Le radar est indisponible pour le moment.', 'Radar data is currently unavailable.')}}</aside>
+    {% elif not result.a or not result.b %}
+      <aside>
+        {% for key, query in [('a',a),('b',b)] if not result[key] %}
+          <p>{{t('Aucun résultat pour','No match for')}} <strong>{{query}}</strong>.</p>
+        {% endfor %}
+        <a class="link" href="{{base}}/radar">{{t('Voir les projets suivis','Browse tracked projects')}}</a>
+      </aside>
+    {% else %}
+      <section>
+        <h2>{{result.a.title}} <em>vs</em> {{result.b.title}}</h2>
+        {% if result.a.topic == result.b.topic %}
+          <aside>{{t('Les deux recherches désignent le même projet.', 'Both searches matched the same project.')}}</aside>
+        {% endif %}
+        <p>{{t('Sur les sept derniers jours. Un tiret indique une donnée indisponible.', 'Past seven days. A dash means the metric is unavailable.')}}</p>
+        <table width="100%" cellpadding="4">
+          <thead><tr><th scope="col">{{t('Mesure','Metric')}}</th>
+            {% for lead in (result.a,result.b) %}<th scope="col">{{lead.title}}</th>{% endfor %}
+          </tr></thead>
+          <tbody>
+          {% for field, label in [
+            ('verdict','Verdict'),('level',t('Niveau','Level')),('maturity',t('Maturité','Maturity')),
+            ('substance_score',t('Solidité','Substance')),('hype_score',t('Visibilité','Hype')),
+            ('stars',t('Étoiles','Stars')),('delta',t('Étoiles sur 24 h','Stars in 24h')),
+            ('forks','Forks'),('contributors',t('Contributeurs','Contributors')),('commits','Commits'),
+            ('source_families','Sources'),('compound_signals',t('Signaux croisés','Compound signals'))
+          ] %}
+            <tr>
+              <th scope="row">{{label}}</th>
+              {% for lead in (result.a,result.b) %}
+                {% set value = lead[field] %}
+                <td class="stat">
+                  {% if value is none %}—
+                  {% elif field == 'source_families' %}
+                    {% for source in value %}{{source_labels.get(source,source)}}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}
+                  {% elif field == 'compound_signals' %}
+                    {% for signal in value %}{{t(*radar_labels[signal])}}{% if not loop.last %}, {% endif %}{% else %}{{t('Aucun','None')}}{% endfor %}
+                  {% elif field in ('level','verdict','maturity') %}{{t(*radar_labels[value])}}
+                  {% else %}{{value}}{% if field.endswith('_score') %}/100{% endif %}
+                  {% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    {% endif %}
+  {% endif %}
+</article>
+{% endblock %}

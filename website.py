@@ -10,12 +10,22 @@ import email_ops
 import geo
 import mcp_http
 import ops
+import public_snapshot
+import radar_ui
 import sponsor_metrics
 import sponsors
 import subscribers
 
 ROOT = Path(__file__).resolve().parent
 DATABASE = Path("/tmp/letter.db") if os.getenv("VERCEL") else (ROOT / "data" / "letter.db")
+
+
+def scout_db_path():
+    local = ROOT / "data" / "scout.db"
+    if local.is_file():
+        return local
+    pub = ROOT / "public_data" / "scout.db"
+    return pub if pub.is_file() else local
 CATEGORIES = {
     "voice": ("Voix", "Voice"),
     "apps": ("Applications", "Apps"),
@@ -74,6 +84,10 @@ def init(path):
                 "2026-12-16",
             ),
         )
+        if os.getenv("VERCEL"):
+            public_snapshot.seed_daily_issue_into_letter_db(
+                db, ROOT / "public_data" / "daily_issue.json"
+            )
     db.close()
     os.chmod(path, 0o600)
 
@@ -226,7 +240,7 @@ def create(path=DATABASE, editor=False):
         if sponsor and page in ("home", "issue"):
             with g.db:
                 sponsor_metrics.record_impression(g.db, sponsor["id"], "web")
-        kit_stats = sponsors.media_kit_stats(g.db, ROOT / "data" / "scout.db") if page == "sponsor" else None
+        kit_stats = sponsors.media_kit_stats(g.db, scout_db_path()) if page == "sponsor" else None
         jsonld = geo.build_jsonld(page, lang, request.url_root, story=story, issue=issue)
         return render_template(
             "page.html",
@@ -330,9 +344,10 @@ def create(path=DATABASE, editor=False):
             abort(403)
         return res, 200
 
-    geo.register_geo(app, lambda: g.db, ROOT / "data" / "scout.db")
-    mcp_http.register_mcp_http(app, path, ROOT / "data" / "scout.db")
-    ops.register_ops(app, lambda: g.db, ROOT / "data" / "scout.db")
+    geo.register_geo(app, lambda: g.db, scout_db_path())
+    mcp_http.register_mcp_http(app, path, scout_db_path())
+    ops.register_ops(app, lambda: g.db, scout_db_path())
+    radar_ui.register_radar(app, scout_db_path)
     if editor:
         from desk import register
 

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<article>
+  <a href="{{base}}/compare">{{t('Comparer deux projets','Compare two projects')}} →</a>
+  <h1>Radar <em>OSINT</em></h1>
+  <p class="lead">{{t('Les signaux des sept derniers jours, classés par solidité des preuves.', 'Signals from the past seven days, ranked by strength of evidence.')}}</p>
+  <div class="stats-grid">
+    {% for key, label in [('all',t('Tous les sujets','All topics')), ('breakout',t('Percées','Breakouts')), ('compound',t('Signaux croisés','Compound signals')), ('startups','Startups')] %}
+    <a class="stat" href="{{base}}/radar?filter={{key}}&amp;level={{active_level}}" {% if key == active_filter %}aria-current="page"{% endif %}>
+      <b>{{stats[key]}}</b><span>{% if key == active_filter %}<u>{{label}}</u>{% else %}{{label}}{% endif %}</span>
+    </a>
+    {% endfor %}
+  </div>
+  <div>
+    <strong>{{t('Niveau','Level')}}</strong> ·
+    {% for key in ['all','beginner','practitioner','advanced'] %}
+      {% set label = t('Tous','All') if key == 'all' else t(*radar_labels[key]) %}
+      {% if active_level == key %}<strong aria-current="true">{{label}}</strong>{% else %}<a href="{{base}}/radar?filter={{active_filter}}&amp;level={{key}}">{{label}}</a>{% endif %}{% if not loop.last %} · {% endif %}
+    {% endfor %}
+  </div>
+  {% if active_filter == 'startups' %}
+    {% for startup in startups %}
+    <section>
+      <span class="tag">{{startup.source|upper}}{% if startup.batch %} · {{startup.batch}}{% endif %}</span>
+      <h2>{% if startup.url and startup.url.startswith(('https://','http://')) %}<a href="{{startup.url}}">{{startup.name}} ↗</a>{% else %}{{startup.name}}{% endif %}</h2>
+      {% if startup.one_liner %}<p>{{startup.one_liner}}</p>{% endif %}
+    </section>
+    {% endfor %}
+  {% else %}
+    {% for lead in leads %}
+    <section>
+      <span class="tag">{{t(*radar_labels[lead.level])}} · {{t(*radar_labels[lead.verdict])}}{% if lead.signal == 'Breakout' %} · {{t('Percée','Breakout')}}{% endif %}</span>
+      <h2>{{lead.title}}</h2>
+      <p>{{lead.confrontation_note}}</p>
+      {% for tag in lead.compound_signals %}<strong>{{t(*radar_labels[tag])}}</strong>{% if not loop.last %} · {% endif %}{% endfor %}
+      <div class="tag">{{t('Solidité','Substance')}} {{lead.substance_score}}/100 · {{t('Visibilité','Hype')}} {{lead.hype_score}}/100</div>
+      {% for source, url in lead.links.items() if url and url.startswith(('https://','http://')) %}
+        <a href="{{url}}">{{source_labels.get(source, source|replace('_',' '))}} ↗</a> ·
+      {% endfor %}
+      <a href="{{base}}/compare?{{ {'a':lead.topic}|urlencode }}">{{t('Comparer','Compare')}} →</a>
+      {% for note in notes_by_topic.get(lead.topic, []) %}
+      <aside>
+        {% if note.url and note.url.startswith(('https://','http://')) %}<a href="{{note.url}}">{{note.author or 'HN'}} ↗</a>{% else %}{{note.author or 'HN'}}{% endif %}
+        <p>“{{note.quote or note.note or note.body}}”</p>
+      </aside>
+      {% endfor %}
+    </section>
+    {% endfor %}
+  {% endif %}
+  {% if not stats[active_filter] %}
+    <aside>{{t('Aucun signal disponible pour cette sélection.', 'No signals available for this selection.')}} <a href="{{base}}/radar">{{t('Tout afficher','Show all')}}</a></aside>
+  {% endif %}
+</article>
+{% endblock %}

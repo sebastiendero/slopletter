@@ -47,6 +47,7 @@ def run_daily_pipeline(root=None, now=None):
             return {**report, "status": "busy"}
         for module, name in [
             ("osint_sources", "collect_all"),
+            ("osint_feeds", "collect_extended"),
             ("scout", "run"),
             ("signals_repo", "refresh"),
             ("confrontation", "build_daily_briefing"),
@@ -70,7 +71,7 @@ def run_daily_pipeline(root=None, now=None):
                     step["observations"], step["failures"] = result
                     if step["failures"]:
                         step["status"] = "partial"
-                elif module == "osint_sources" and isinstance(result, dict):
+                elif module in ("osint_sources", "osint_feeds") and isinstance(result, dict):
                     step["health"] = result
                     if any(feed.get("error") for feed in result.values()):
                         step["status"] = "partial"

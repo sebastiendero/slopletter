@@ -1,0 +1,213 @@
+"""Export a compact public scout database and seed a bilingual daily issue."""
+
+import argparse
+from contextlib import closing, contextmanager
+from datetime import date, datetime, timezone
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+import tempfile
+import time
+from urllib.parse import urlsplit
+
+import draft_edition
+
+PUBLIC_TABLES = ("items", "repo_stats", "repo_events", "startups", "osint_items", "community_notes")
+# Explicit projections keep future private columns and source DDL out of the bundle.
+_COLUMNS = {
+    "items": "source url title body published first topic first_seen",
+    "repo_stats": "topic at stars created forks",
+    "repo_events": "topic released tag link contributors commits checked",
+    "startups": "id name batch one_liner url repo_url source tags launched_at first_seen score",
+    "osint_items": "url source title summary topic category published first_seen meta",
+    "community_notes": "topic source author quote url at published first_seen checked note",
+}
+_META = {"paper_has_code", "code_urls", "stars", "language", "site", "repo_url", "arxiv_url", "hf_url", "upvotes"}
+_EMAIL = re.compile(r"[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+")
+_SECTIONS = ("voice", "apps", "models", "agents")
+_FIELDS = ("slug", "project", "section", "url", "fr", "en", "level")
+
+
+def _readonly(path):
+    return sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)
+
+
+@contextmanager
+def _atomic(path):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+        temp = Path(handle.name)
+    try:
+        yield temp
+        os.replace(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def _public_value(column, value):
+    if column == "author":
+        return ""
+    if isinstance(value, bytes):
+        return None
+    if not isinstance(value, str):
+        return value
+    if column == "meta":
+        try:
+            meta = json.loads(value)
+        except ValueError:
+            return "{}"
+        if not isinstance(meta, dict):
+            return "{}"
+        value = json.dumps({k: v for k, v in meta.items() if k in _META}, separators=(",", ":"))
+        if _EMAIL.search(value):
+            return "{}"
+    if column == "tags" and _EMAIL.search(value):
+        return "[]"
+    return _EMAIL.sub("[redacted]", value) if "@" in value else value
+
+
+def _copy_table(src, dest, table, cutoff):
+    types = {row[1]: row[2].upper() for row in src.execute(f'pragma table_info("{table}")')}
+    columns = [c for c in _COLUMNS[table].split() if c in types]
+    if not columns:
+        raise ValueError(f"No recognized public columns in {table}")
+    definitions = ", ".join(
+        f'"{c}" ' + ("INTEGER" if "INT" in types[c] else "TEXT") for c in columns
+    )
+    dest.execute(f'CREATE TABLE "{table}" ({definitions})')
+    stamps = [c for c in ("first_seen", "at", "checked", "published") if c in columns]
+    sql = f'SELECT {", ".join(columns)} FROM "{table}"'
+    if stamps:
+        stamp = stamps[0] if len(stamps) == 1 else f'coalesce({", ".join(stamps)})'
+        sql += f" WHERE {stamp} >= ?"
+    rows = src.execute(sql, (cutoff,) if stamps else ())
+    values = (tuple(_public_value(c, v) for c, v in zip(columns, row)) for row in rows)
+    placeholders = ",".join("?" for _ in columns)
+    return dest.executemany(f'INSERT INTO "{table}" VALUES ({placeholders})', values).rowcount
+
+
+def export_public_scout(src_scout_db, dest_scout_db, days=14, now=None):
+    if Path(src_scout_db).resolve() == Path(dest_scout_db).resolve():
+        raise ValueError("Source and destination must differ")
+    cutoff = int(time.time() if now is None else now) - days * 86400
+    counts = {}
+    with _atomic(dest_scout_db) as temp:
+        with closing(_readonly(src_scout_db)) as src, closing(sqlite3.connect(temp)) as dest:
+            src.execute("BEGIN")
+            tables = {r[0] for r in src.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            with dest:
+                for table in PUBLIC_TABLES:
+                    if table in tables:
+                        counts[table] = _copy_table(src, dest, table, cutoff)
+            dest.execute("VACUUM")
+        size = temp.stat().st_size
+    return {"tables": counts, "bytes": size}
+
+
+def export_daily_issue(scout_db_path, dest_json_path, now=None, limit=4):
+    now = int(time.time() if now is None else now)
+    with closing(sqlite3.connect(":memory:")) as letter, closing(_readonly(scout_db_path)) as scout:
+        letter.executescript(Path(__file__).with_name("schema.sql").read_text())
+        result = draft_edition.generate_daily_drafts(letter, scout, now=now, limit=limit)
+        stories = [{k: draft[k] for k in _FIELDS} for draft in draft_edition.list_drafts(letter)]
+    issue = {
+        "date": datetime.fromtimestamp(now, timezone.utc).date().isoformat(),
+        "title_fr": result["suggested_issue_fr"],
+        "title_en": result["suggested_issue_en"],
+        "stories": stories,
+    }
+    with _atomic(dest_json_path) as temp:
+        temp.write_text(json.dumps(issue, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return issue
+
+
+def _valid_issue(issue):
+    def text(value):
+        return isinstance(value, str) and bool(value.strip())
+
+    if not isinstance(issue, dict) or not all(text(issue.get(k)) for k in ("date", "title_fr", "title_en")):
+        return False
+    if date.fromisoformat(issue["date"]).isoformat() != issue["date"]:
+        return False
+    stories = issue.get("stories")
+    if not isinstance(stories, list) or not stories:
+        return False
+    seen = set()
+    for story in stories:
+        if not isinstance(story, dict) or not all(text(story.get(k)) for k in ("slug", "project", "url")):
+            return False
+        slug = story["slug"]
+        if slug in seen or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+            return False
+        seen.add(slug)
+        url = urlsplit(story["url"])
+        if url.scheme not in ("http", "https") or not url.hostname or url.username is not None:
+            return False
+        if story.get("section") not in _SECTIONS or story.get("level") not in ("beginner", "practitioner", "advanced"):
+            return False
+        for lang in ("fr", "en"):
+            copy = story.get(lang)
+            if not isinstance(copy, list) or len(copy) != 4 or not all(map(text, copy)):
+                return False
+    return True
+
+
+def seed_daily_issue_into_letter_db(letter_db, json_path):
+    """Return newly inserted story count. Preserve any caller-owned transaction."""
+    try:
+        issue = json.loads(Path(json_path).read_text(encoding="utf-8"))
+        if not _valid_issue(issue):
+            return 0
+        json.dumps(issue, ensure_ascii=False).encode("utf-8")  # Reject escaped lone surrogates.
+    except (OSError, ValueError, RecursionError):
+        return 0
+
+    published = issue["date"]
+    count = 0
+    letter_db.execute("SAVEPOINT daily_seed")
+    try:
+        for story in issue["stories"]:
+            count += letter_db.execute(
+                """INSERT OR IGNORE INTO stories(slug,project,section,url,art,fr,en,published)
+                   VALUES (?,?,?,?,?,?,?,?)""",
+                (story["slug"], story["project"], story["section"], story["url"],
+                 _SECTIONS.index(story["section"]), json.dumps(story["fr"]),
+                 json.dumps(story["en"]), published),
+            ).rowcount
+        slugs = ",".join(s["slug"] for s in issue["stories"])
+        params = (issue["title_fr"], issue["title_en"], slugs, published)
+        updated = letter_db.execute(
+            """UPDATE issues SET fr=?, en=?, slugs=?
+               WHERE id=(SELECT max(id) FROM issues WHERE id>1 AND published=?)""", params
+        )
+        if not updated.rowcount:
+            letter_db.execute(
+                """INSERT INTO issues(id,fr,en,slugs,published)
+                   SELECT max(1,coalesce(max(id),1))+1, ?,?,?,? FROM issues""", params
+            )
+    except BaseException:
+        letter_db.execute("ROLLBACK TO daily_seed")
+        raise
+    finally:
+        letter_db.execute("RELEASE daily_seed")
+    return count
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--src-scout", type=Path, default=Path("data/scout.db"))
+    parser.add_argument("--out-dir", type=Path, default=Path("public_data"))
+    parser.add_argument("--days", type=int, default=14)
+    args = parser.parse_args()
+    now = int(time.time())
+    snapshot = args.out_dir / "scout.db"
+    summary = export_public_scout(args.src_scout, snapshot, args.days, now)
+    issue = export_daily_issue(snapshot, args.out_dir / "daily_issue.json", now)
+    print(json.dumps({**summary, "date": issue["date"], "stories": len(issue["stories"])}))
+
+
+if __name__ == "__main__":
+    main()

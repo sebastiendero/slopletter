@@ -1,20 +1,18 @@
-name: Daily 06:00 AM OSINT & Publish
+name: Auto OSINT Scan & Publish (Every 6h)
 
 on:
   schedule:
-    # 05:00 UTC = 06:00 CET (Paris winter) / 07:00 CEST (Paris summer)
-    - cron: "0 5 * * *"
-  push:
-    branches: ["main"]
+    # Runs every 6 hours (00:00, 06:00, 12:00, 18:00 UTC) for fresh OSINT & 24h velocity
+    - cron: "0 */6 * * *"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: "slopletter-publish"
   cancel-in-progress: false
 
 jobs:
@@ -40,13 +38,35 @@ jobs:
           restore-keys: |
             scout-db-
 
-      - name: Run daily OSINT scan, YC radar, and 06:00 briefing
+      - name: Seed rolling DB from public snapshot if cache missed
+        run: |
+          mkdir -p data
+          if [ ! -f data/scout.db ] && [ -f public_data/scout.db ]; then
+            cp public_data/scout.db data/scout.db
+          fi
+
+      - name: Run full OSINT scan (GitHub, YC, HN+comments, Reddit RSS, HF Papers, ArXiv, AI Labs)
         env:
           TZ: Europe/Paris
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scheduler_daily.py --run-now
 
-      - name: Build static site, GEO (/llms.txt), RSS, and Agent JSON APIs
+      - name: Export compact zero-PII public snapshot for Vercel (slopletter.com)
+        env:
+          TZ: Europe/Paris
+        run: python public_snapshot.py --src-scout data/scout.db --out-dir public_data --days 14
+
+      - name: Commit fresh public OSINT snapshot to trigger Vercel auto-deploy
+        run: |
+          git config user.name "Slop Letter Bot"
+          git config user.email "bot@slopletter.com"
+          git add public_data/scout.db public_data/daily_issue.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(osint): update daily public OSINT snapshot [skip ci]"
+            git push origin HEAD:main
+          fi
+
+      - name: Build static mirror for GitHub Pages
         env:
           TZ: Europe/Paris
         run: |
