@@ -1,0 +1,13 @@
+pyproject.toml
+.venv
+.vendor
+data
+_site
+test_*.py
+browser_test.py
+docs
+design
+__pycache__
+.ruff_cache
+*.log
+*.plist
