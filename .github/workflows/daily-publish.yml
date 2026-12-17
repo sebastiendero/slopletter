@@ -51,7 +51,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scheduler_daily.py --run-now
 
-      - name: Export compact zero-PII public snapshot & Aktionnaire daily edition for Vercel
+      - name: Export compact zero-PII public snapshot & 4-Agent Newsroom daily edition
         env:
           TZ: Europe/Paris
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -60,7 +60,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python public_snapshot.py --src-scout data/scout.db --out-dir public_data --days 14 --fetch-live
+        run: python public_snapshot.py --src-scout data/scout.db --out-dir public_data --days 14 --fetch-live --newsroom
 
       - name: Commit fresh public OSINT snapshot to trigger Vercel auto-deploy
         run: |

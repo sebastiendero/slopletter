@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 
 import draft_edition
 import editorial_writer
+import newsroom
 
 PUBLIC_TABLES = ("items", "repo_stats", "repo_events", "startups", "osint_items", "community_notes")
 # Explicit projections keep future private columns and source DDL out of the bundle.
@@ -108,12 +109,20 @@ def export_public_scout(src_scout_db, dest_scout_db, days=14, now=None):
     return {"tables": counts, "bytes": size}
 
 
-def export_daily_issue(scout_db_path, dest_json_path, now=None, limit=4, fetch_live=False):
+def export_daily_issue(
+    scout_db_path, dest_json_path, now=None, limit=4, fetch_live=False, use_newsroom=False
+):
     now = int(time.time() if now is None else now)
+    minutes_md = None
     with closing(_readonly(scout_db_path)) as scout:
-        edition = editorial_writer.compose_aktionnaire_edition(
-            scout, now=now, fetch_live=fetch_live
-        )
+        if use_newsroom:
+            session = newsroom.run_newsroom(scout, now=now, fetch_live=fetch_live)
+            edition = session["edition"]
+            minutes_md = newsroom.render_newsroom_minutes(session)
+        else:
+            edition = editorial_writer.compose_aktionnaire_edition(
+                scout, now=now, fetch_live=fetch_live
+            )
     stories = [
         {k: s[k] for k in _FIELDS}
         for s in (edition.get("stories") or [])[:limit]
@@ -136,6 +145,11 @@ def export_daily_issue(scout_db_path, dest_json_path, now=None, limit=4, fetch_l
     }
     with _atomic(dest_json_path) as temp:
         temp.write_text(json.dumps(issue, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if minutes_md:
+        reports_dir = Path(__file__).resolve().parent / "reports"
+        reports_dir.mkdir(exist_ok=True)
+        with _atomic(reports_dir / f"newsroom-{issue['date']}.md") as mtemp:
+            mtemp.write_text(minutes_md, encoding="utf-8")
     return issue
 
 
@@ -217,12 +231,17 @@ def main():
     parser.add_argument("--out-dir", type=Path, default=Path("public_data"))
     parser.add_argument("--days", type=int, default=14)
     parser.add_argument("--fetch-live", action="store_true")
+    parser.add_argument("--newsroom", action="store_true")
     args = parser.parse_args()
     now = int(time.time())
     snapshot = args.out_dir / "scout.db"
     summary = export_public_scout(args.src_scout, snapshot, args.days, now)
     issue = export_daily_issue(
-        snapshot, args.out_dir / "daily_issue.json", now, fetch_live=args.fetch_live
+        snapshot,
+        args.out_dir / "daily_issue.json",
+        now,
+        fetch_live=args.fetch_live,
+        use_newsroom=args.newsroom,
     )
     print(json.dumps({**summary, "date": issue["date"], "stories": len(issue["stories"])}))
 
