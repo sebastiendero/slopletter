@@ -7,7 +7,12 @@
 <meta property="og:type" content="{{'article' if story else 'website'}}">
 <link rel="icon" href="/static/logo.svg"><link rel="stylesheet" href="/static/site.css"><link rel="alternate" type="application/rss+xml" href="{{base}}/feed.xml"><link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt">
 {% if jsonld %}<script type="application/ld+json">{{jsonld|tojson}}</script>{% endif %}
-<script defer src="/static/site.js"></script></head><body>
+<script defer src="/static/site.js"></script>
+{% if analytics and analytics.vercel %}<script defer src="/_vercel/insights/script.js"></script><script defer src="/_vercel/speed-insights/script.js"></script>{% endif %}
+{% if analytics and analytics.plausible_domain %}<script defer data-domain="{{analytics.plausible_domain}}" src="https://plausible.io/js/script.js"></script>{% endif %}
+{% if analytics and analytics.umami_src and analytics.umami_id %}<script defer src="{{analytics.umami_src}}" data-website-id="{{analytics.umami_id}}"></script>{% endif %}
+{% if analytics and analytics.cf_token %}<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"{{analytics.cf_token}}"}'></script>{% endif %}
+</head><body>
 {% macro signup() %}
 <form method="post" class="signup" action="{{base}}/subscribe"><input type="email" name="email" required maxlength="254" autocomplete="email" aria-label="Email" placeholder="{{t('Votre adresse mail','Your email address')}}"><input type="hidden" name="ref" value="{{request.args.get('ref','')}}"><select name="level" aria-label="{{t('Niveau','Level')}}"><option value="all">{{t('Tous niveaux','All levels')}}</option><option value="beginner">{{t('Débutant','Beginner')}}</option><option value="practitioner">{{t('Builder','Builder')}}</option><option value="advanced">{{t('Expert','Expert')}}</option></select><button>{{t('S’inscrire','Subscribe')}}</button></form>
 {% endmacro %}

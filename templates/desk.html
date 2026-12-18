@@ -62,7 +62,7 @@
 {% if briefing.morning_signal %}<p><b>Morning Signal:</b> {{briefing.morning_signal.title}} — {{briefing.morning_signal.confrontation_note}}</p>{% endif %}
 {% for lvl, picks in briefing.by_level.items() %}<p><b>{{lvl|capitalize}}:</b> {% for p in picks %}{{p.title}}{{', ' if not loop.last}}{% else %}—{% endfor %}</p>{% endfor %}
 {% endif %}</section>
-<section id="sponsors"><h3>Native Sponsors (Aktionnaire model)</h3>
+<section id="sponsors"><h3>Native Sponsors</h3>
 {% for sp in sponsors_list %}
 {% set rep=sponsor_reports.get(sp.id) %}
 <div><b>{{sp.name}}</b> ({{sp.slot_type}}{% if sp.issue_id %}, issue #{{sp.issue_id}}{% endif %}) — {{'Active' if sp.active else 'Paused'}}

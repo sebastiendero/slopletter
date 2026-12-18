@@ -1,6 +1,6 @@
 # Charte Éditoriale — Slop Letter (`slopletter.com`)
 
-> **Promesse :** *L'Aktionnaire de l'IA.* Chaque matin à 6h00, 5 minutes de lecture chrono pour comprendre ce qui bouge vraiment dans l'IA — **sans blabla, sans communiqué de presse recopié, 100 % confronté aux preuves terrain.**
+> **Promesse :** *Le banc d'essai quotidien de l'IA.* Chaque matin à 6h00, 5 minutes de lecture chrono pour comprendre ce qui bouge vraiment dans l'IA — **sans blabla, sans communiqué de presse recopié, 100 % confronté aux preuves terrain.**
 
 ---
 
@@ -28,7 +28,7 @@
 
 ---
 
-## 3. Ton & Format (Calibré Aktionnaire)
+## 3. Ton & Format (Calibré Slop Letter)
 - **Longueur par article :** ~170 à 250 mots en **3 paragraphes courts** (Les faits · Pourquoi ça compte · Le filtre critique), + 1 encadré *Test en 5 minutes*.
 - **Titres :** 4 à 9 mots, humains, incisifs, journalistiques — **jamais** un nom de dépôt brut ou un titre académique copié-collé.
 - **Voix :** celle d'un ingénieur OSINT + analyste tech lucide qui parle à un pair intelligent : direct, sec quand il faut, parfois ironique face au marketing, toujours honnête sur ce qui reste à vérifier.

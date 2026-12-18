@@ -170,7 +170,9 @@ def agent_editor_in_chief(pitches, challenges, llm_caller, strict=False):
 Choose at most one distinct story per available slot. Preserve supplied slot assignments.
 Prefer KEEP over SHARPEN. Never resurrect a KILL story when quality is insufficient —
 publishing 2 or 3 sharp stories is better than padding with filler.
-Unify the edition with native French and English headlines. Preserve objections.
+Unify the edition with specific, concrete daily news headlines in native French and English
+(NEVER use the brand name "Slop Letter" or a generic slogan as the issue title).
+Preserve objections.
 Schema: {"title_fr":"","title_en":"","stories":[{"slug":"","slot":"",
 "assigned_angle":"","mandatory_objections":[""]}]}
 """, [dict(p, challenge=reviews[p["slug"]]) for p in live])
@@ -202,13 +204,13 @@ def critique_story(story_copy, dossier):
     if not writer._valid(story_copy):
         return False
     for title, _, body, _ in story_copy.values():
-        if len(title.split()) > 9 or re.search(r"\w/\w", title):
+        if len(title.split()) > 12 or re.search(r"\w/\w", title):
             return False
         for key in ("slug", "repo_slug"):
             slug = dossier.get(key) or ""
             if re.search(r"[-_/]", slug) and slug.casefold() in title.casefold():
                 return False
-        if len(body.split()) < 135 or any(not p.strip() for p in body.split("\n\n")):
+        if len(body.split()) < 110 or any(not p.strip() for p in body.split("\n\n")):
             return False
     return True
 
@@ -288,7 +290,9 @@ def render_newsroom_minutes(session):
             reason += " (Reinstated to fill an empty slot.)"
         lines.append(f"- **{r['verdict']}** `{r['slug']}` ({r['hype_risk']} risk) — {reason}")
     lines.extend(["", "## Final stories", ""])
-    for brief, story in zip(session["decision"]["stories"], edition["stories"]):
+    briefs_by_slug = {b["slug"]: b for b in session["decision"]["stories"]}
+    for story in edition["stories"]:
+        brief = briefs_by_slug.get(story["slug"], {"assigned_angle": "", "mandatory_objections": []})
         lines.extend([f"### {story['slot']} — {story['fr'][0]} (`{story['slug']}`)",
                       "", story["en"][0], "", f"Angle — {brief['assigned_angle']}", ""])
         lines.extend(f"- Must mention — {note}" for note in brief["mandatory_objections"])

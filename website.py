@@ -16,6 +16,7 @@ import resend_client
 import sponsor_metrics
 import sponsors
 import subscribers
+import traffic
 
 ROOT = Path(__file__).resolve().parent
 DATABASE = Path("/tmp/letter.db") if os.getenv("VERCEL") else (ROOT / "data" / "letter.db")
@@ -61,6 +62,7 @@ def init(path):
         draft_edition.setup(db)
         email_ops.setup(db)
         subscribers.setup(db)
+        traffic.setup(db)
         sponsors.seed_default_sponsor(db)
         for i, (slug, project, section, repo, fr, en) in enumerate(SEED):
             db.execute(
@@ -157,10 +159,44 @@ def create(path=DATABASE, editor=False):
 
     @app.after_request
     def headers(res):
+        if "db" in g and res.status_code < 400 and request.endpoint != "static":
+            try:
+                with g.db:
+                    traffic.record_hit(
+                        g.db,
+                        request.path,
+                        request.headers.get("User-Agent", ""),
+                        request.headers.get("Referer", ""),
+                        request.args.get("utm_source", ""),
+                        emit_log=bool(os.getenv("VERCEL")),
+                    )
+            except Exception:
+                pass
+        extra_scripts = []
+        extra_connect = []
+        if os.getenv("PLAUSIBLE_DOMAIN"):
+            extra_scripts.append("https://plausible.io")
+            extra_connect.append("https://plausible.io")
+        umami_src = os.getenv("UMAMI_SRC", "").strip()
+        if umami_src and os.getenv("UMAMI_WEBSITE_ID"):
+            u = urlsplit(umami_src)
+            if u.scheme == "https" and u.netloc:
+                origin_u = f"https://{u.netloc}"
+                extra_scripts.append(origin_u)
+                extra_connect.append(origin_u)
+        if os.getenv("CF_ANALYTICS_TOKEN"):
+            extra_scripts.append("https://static.cloudflareinsights.com")
+            extra_connect.append("https://cloudflareinsights.com")
+        script_src = " ".join(["'self'", *extra_scripts])
+        connect_src = " ".join(["'self'", *extra_connect])
+        csp = (
+            f"default-src 'self'; script-src {script_src}; connect-src {connect_src}; "
+            "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+        )
         res.headers.update(
             {
                 "X-Content-Type-Options": "nosniff",
-                "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+                "Content-Security-Policy": csp,
                 "Referrer-Policy": "same-origin",
                 "Cache-Control": "private, no-store"
                 if request.endpoint != "static"
@@ -188,6 +224,13 @@ def create(path=DATABASE, editor=False):
             cats=CATEGORIES,
             levels=LEVELS,
             editor=editor,
+            analytics=dict(
+                vercel=bool(os.getenv("VERCEL")),
+                plausible_domain=os.getenv("PLAUSIBLE_DOMAIN", "").strip(),
+                umami_src=os.getenv("UMAMI_SRC", "").strip(),
+                umami_id=os.getenv("UMAMI_WEBSITE_ID", "").strip(),
+                cf_token=os.getenv("CF_ANALYTICS_TOKEN", "").strip(),
+            ),
         )
 
     @app.errorhandler(404)

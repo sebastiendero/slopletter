@@ -9,6 +9,7 @@ import draft_edition
 import osint_sources
 import sponsor_metrics
 import sponsors
+import traffic
 import time
 
 
@@ -216,6 +217,14 @@ def register(app):
         if not report:
             abort(404)
         return Response(sponsor_metrics.render_report_text(report), mimetype="text/plain")
+
+    @app.get("/desk/traffic")
+    def traffic_report():
+        days = request.args.get("days", default=7, type=int) or 7
+        return Response(
+            json.dumps(traffic.summary(g.db, days=max(1, min(days, 90))), indent=2),
+            mimetype="application/json",
+        )
 
     @app.post("/desk/drafts")
     def generate_drafts():
