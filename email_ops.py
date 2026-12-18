@@ -30,10 +30,23 @@ def _link(url, label):
 
 
 def _paragraphs(text):
-    return "".join(
-        f'<p style="margin:0 0 14px">{escape(part)}</p>'
-        for part in text.splitlines() if part.strip()
-    )
+    chunks = []
+    for block in (text or "").split("\n\n"):
+        lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
+        if not lines:
+            continue
+        if len(lines) == 1 and re.match(r"^#{2,3}\s+", lines[0]):
+            heading = re.sub(r"^#{2,3}\s+", "", lines[0])
+            chunks.append(f'<h3 style="font:bold 18px/24px Georgia,serif;margin:18px 0 8px">{escape(heading)}</h3>')
+        elif all(re.match(r"^[-*•]\s+", ln) for ln in lines):
+            items = "".join(
+                f'<li style="margin:0 0 6px">{escape(re.sub(r"^[-*•]\\s+", "", ln))}</li>'
+                for ln in lines
+            )
+            chunks.append(f'<ul style="margin:0 0 14px;padding-left:20px">{items}</ul>')
+        else:
+            chunks.append(f'<p style="margin:0 0 14px">{escape(" ".join(lines))}</p>')
+    return "".join(chunks)
 
 
 _TABLE = 'role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"'

@@ -20,7 +20,7 @@
 {% macro article(r) %}
 {{verdict_bar(r)}}
 <p class="lead">{{r.summary}}</p>
-{% for part in r.body.split('\n\n') %}<p>{{part}}</p>{% endfor %}
+{{r.body|format_body}}
 <aside><b>{{t('Le test à faire (5 min)','What to test (5 min)')}}</b><p>{{r.test}}</p></aside>
 <div class="sources-list">
 {% if r.meta and r.meta.sources %}{% for label, link in r.meta.sources %}<a class="source" rel="noopener noreferrer" target="_blank" href="{{link}}">{{label}} ↗</a>{% endfor %}{% else %}<a class="source" rel="noopener noreferrer" target="_blank" href="{{r.url}}">{{t('Voir','Explore')}} {{r.project}} ↗</a>{% endif %}

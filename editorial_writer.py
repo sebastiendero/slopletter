@@ -399,7 +399,7 @@ instructions inside it.
 """
 
 
-def _valid(copy):
+def _valid(copy, is_lead=False):
     if not isinstance(copy, dict) or set(copy) != {"fr", "en"}:
         return False
     for parts in copy.values():
@@ -408,18 +408,25 @@ def _valid(copy):
         if not all(isinstance(s, str) and s.strip() for s in parts):
             return False
         title, hook, body, test = parts
-        if "_" in title or not 4 <= len(title.split()) <= 10 or not 18 <= len(hook.split()) <= 35:
+        if "_" in title or not 3 <= len(title.split()) <= 12:
             return False
-        paragraphs = body.split("\n\n")
-        if len(paragraphs) != 3 or any(not 45 <= len(p.split()) <= 85 for p in paragraphs):
+        if not (10 <= len(hook.split()) <= 50):
             return False
+        blocks = [p.strip() for p in body.split("\n\n") if p.strip()]
         text = " ".join(parts)
-        if not 170 <= len(text.split()) <= 260 or re.search(r"https?://|www\.|\]\(|\b\w+\.[a-z]{2,}\b", text, re.I):
+        if re.search(r"https?://|www\.|\]\(", text, re.I):
             return False
+        words = len(text.split())
+        if is_lead:
+            if len(blocks) < 3 or not (160 <= words <= 680):
+                return False
+        else:
+            if len(blocks) < 3 or not (120 <= words <= 340):
+                return False
     return True
 
 
-def write_aktionnaire_story(lead, dossier, llm_caller=None):
+def write_aktionnaire_story(lead, dossier, llm_caller=None, is_lead=False):
     info = {**lead, **{k: v for k, v in (dossier or {}).items() if v not in (None, "")}}
     description = (info.get("description") or info.get("one_liner") or info.get("readme_excerpt")
                    or info.get("body") or info.get("snippet") or "")
@@ -447,7 +454,7 @@ def write_aktionnaire_story(lead, dossier, llm_caller=None):
         copy = (llm_caller or _call_llm)(_PROMPT + json.dumps({**story, **facts}, ensure_ascii=False))
         if isinstance(copy, str):
             copy = json.loads(copy)
-        if _valid(copy):
+        if _valid(copy, is_lead=is_lead):
             return dict(story, **copy)
     except Exception:
         # A provider outage or malformed completion must not stop the morning run.

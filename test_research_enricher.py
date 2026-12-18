@@ -58,12 +58,40 @@ More prose."""
 
     @patch.dict(os.environ, GITHUB_TOKEN=" test-token ")
     def test_full_dossier(self):
-        opener = responses(REPO, README, RELEASE)
+        issues = [
+            {"title": "Crash on Apple Silicon", "comments": 14, "labels": [{"name": "bug"}]},
+            {"title": "Bump deps", "comments": 20, "pull_request": {"url": "x"}},
+        ]
+        contents = [{"name": "tests"}, {"name": "Dockerfile"}, {"name": ".github"}, {"name": "app.py"}]
+        opener = responses(REPO, README, RELEASE, issues, contents)
         result = fetch_github_dossier(SLUG, opener)
-        self.assertEqual(result, dict(REPO, license="MIT", readme_excerpt="# Tool\nCafé",
-                                      release_tag="v1", release_notes="Fixed " + "x" * 994))
-        self.assertEqual([c.args[0].full_url for c in opener.call_args_list],
-                         [API, API + "/readme", API + "/releases/latest"])
+        self.assertEqual(
+            result,
+            dict(
+                REPO,
+                license="MIT",
+                readme_excerpt="# Tool\nCafé",
+                release_tag="v1",
+                release_notes="Fixed " + "x" * 994,
+                top_issues=[{"title": "Crash on Apple Silicon", "comments": 14, "labels": ["bug"]}],
+                repo_signals={
+                    "has_tests": True,
+                    "has_dockerfile": True,
+                    "has_ci": True,
+                    "root_files": ["tests", "Dockerfile", ".github", "app.py"],
+                },
+            ),
+        )
+        self.assertEqual(
+            [c.args[0].full_url for c in opener.call_args_list],
+            [
+                API,
+                API + "/readme",
+                API + "/releases/latest",
+                API + "/issues?state=open&sort=comments&direction=desc&per_page=8",
+                API + "/contents",
+            ],
+        )
         for call in opener.call_args_list:
             req = call.args[0]
             self.assertEqual(call.kwargs["timeout"], 10)

@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from flask import Flask, request, g, render_template, redirect, abort, Response
+from markupsafe import Markup, escape as html_escape
 from urllib.parse import urlsplit
 from content import SEED
 import confrontation
@@ -208,6 +209,25 @@ def create(path=DATABASE, editor=False):
             }
         )
         return res
+
+    @app.template_filter("format_body")
+    def format_body(value):
+        chunks = []
+        for block in (value or "").split("\n\n"):
+            lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
+            if not lines:
+                continue
+            if len(lines) == 1 and re.match(r"^#{2,3}\s+", lines[0]):
+                heading = re.sub(r"^#{2,3}\s+", "", lines[0])
+                chunks.append(f"<h3>{html_escape(heading)}</h3>")
+            elif all(re.match(r"^[-*•]\s+", ln) for ln in lines):
+                items = "".join(
+                    f"<li>{html_escape(re.sub(r'^[-*•]\\s+', '', ln))}</li>" for ln in lines
+                )
+                chunks.append(f"<ul>{items}</ul>")
+            else:
+                chunks.append(f"<p>{html_escape(' '.join(lines))}</p>")
+        return Markup("".join(chunks))
 
     @app.template_filter("issue_date")
     def issue_date(value):

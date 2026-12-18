@@ -55,7 +55,7 @@ def extract_github_slug(url) -> str | None:
     return slug if slug.split("/")[1] not in ("", ".", "..") else None
 
 
-def _github_json(slug, suffix, opener):
+def _github_raw(slug, suffix, opener):
     try:
         req = Request("https://api.github.com/repos/" + slug + suffix,
                       headers={"User-Agent": "SlopLetterScout/1"})
@@ -64,16 +64,26 @@ def _github_json(slug, suffix, opener):
             # urllib must never copy the bearer token to a redirect target.
             req.add_unredirected_header("Authorization", "Bearer " + token)
         with (opener or urlopen)(req, timeout=10) as response:
-            data = json.load(response)
-            return data if isinstance(data, dict) else {}
+            return json.load(response)
     except Exception:
         # Each endpoint is optional, including when GitHub rate-limits us.
-        return {}
+        return None
+
+
+def _github_json(slug, suffix, opener):
+    data = _github_raw(slug, suffix, opener)
+    return data if isinstance(data, dict) else {}
+
+
+def _github_list(slug, suffix, opener):
+    data = _github_raw(slug, suffix, opener)
+    return data if isinstance(data, list) else []
 
 
 def _empty_project():
     return dict(description="", readme_excerpt="", license="", language="",
-                homepage="", topics=[], release_tag="", release_notes="")
+                homepage="", topics=[], release_tag="", release_notes="",
+                top_issues=[], repo_signals={})
 
 
 def fetch_github_dossier(repo_slug, opener=None) -> dict:
@@ -101,6 +111,51 @@ def fetch_github_dossier(repo_slug, opener=None) -> dict:
     result["release_tag"] = release.get("tag_name") or ""
     if isinstance(release.get("body"), str):
         result["release_notes"] = clean_readme(release["body"], max_chars=1000)
+
+    issues_raw = _github_list(
+        repo_slug, "/issues?state=open&sort=comments&direction=desc&per_page=8", opener
+    )
+    top_issues = []
+    for item in issues_raw:
+        if not isinstance(item, dict) or "pull_request" in item:
+            continue
+        title = (item.get("title") or "").strip()
+        if not title:
+            continue
+        labels = [
+            lbl.get("name", "")
+            for lbl in (item.get("labels") or [])
+            if isinstance(lbl, dict) and lbl.get("name")
+        ]
+        top_issues.append(
+            {
+                "title": title[:140],
+                "comments": int(item.get("comments") or 0),
+                "labels": labels[:4],
+            }
+        )
+        if len(top_issues) >= 5:
+            break
+    result["top_issues"] = top_issues
+
+    contents = _github_list(repo_slug, "/contents", opener)
+    names = [
+        item.get("name", "")
+        for item in contents
+        if isinstance(item, dict) and isinstance(item.get("name"), str)
+    ]
+    if names:
+        lower = {n.lower() for n in names}
+        result["repo_signals"] = {
+            "has_tests": any(
+                n in ("tests", "test", "__tests__", "spec", "pytest.ini", "vitest.config.ts")
+                or n.startswith("test_")
+                for n in lower
+            ),
+            "has_dockerfile": any("docker" in n for n in lower),
+            "has_ci": ".github" in lower,
+            "root_files": names[:15],
+        }
     return result
 
 
