@@ -9,11 +9,11 @@
 {% if r.meta %}
 <div class="verdict-box">
 <span class="verdict-pill verdict-{{r.meta.verdict_code}}">{{r.meta.verdict_label}}</span>
-<span><b>{{t('Licence','License')}}:</b> {{r.meta.license}}</span>
-{% if r.meta.stars %}<span><b>GitHub:</b> {{'{:,}'.format(r.meta.stars).replace(',', ' ' if not en else ',')}} ★</span>{% endif %}
-{% if r.meta.batch %}<span><b>YC:</b> {{r.meta.batch}}</span>{% endif %}
-<span><b>{{t('Lecture','Read')}}:</b> {{r.meta.read_minutes}} min</span>
-<span><b>{{t('Niveau','Level')}}:</b> {{r.level_label}}</span>
+<span><b>{{t('Licence','License')}}</b> {{r.meta.license}}</span>
+{% if r.meta.stars %}<span><b>GitHub</b> {{'{:,}'.format(r.meta.stars).replace(',', ' ' if not en else ',')}} ★</span>{% endif %}
+{% if r.meta.batch %}<span><b>YC</b> {{r.meta.batch}}</span>{% endif %}
+<span><b>{{t('Lecture','Read')}}</b> {{r.meta.read_minutes}} min</span>
+<span><b>{{t('Niveau','Level')}}</b> {{r.level_label}}</span>
 </div>
 {% endif %}
 {% endmacro %}
@@ -79,40 +79,66 @@
 {{sponsor_box(sponsor)}}
 {% for r in selected %}<section><h2><a href="{{base}}/stories/{{r.slug}}">{{r.title}}</a></h2>{{article(r)}}</section>{% endfor %}
 {% elif page=='agents' %}
-<h1>{{t('Connecter vos agents IA (MCP & GEO)','Connect your AI agents (MCP & GEO)')}}</h1>
-<p>{{t('Pas le temps de tout lire ? Branchez Slop Letter directement sur Claude, Codex, Cursor ou votre agent de veille via MCP, /llms.txt ou notre API JSON.','Short on time? Wire Slop Letter directly into Claude, Codex, Cursor, or your research agent via MCP, /llms.txt, or our read-only JSON API.')}}</p>
-<h2>1. {{t('Serveur MCP hébergé (URL directe, zéro installation)','Hosted MCP Server (Direct URL, Zero Install)')}}</h2>
-<p>{{t('Connectez directement Claude, Cursor ou votre agent sur notre endpoint MCP HTTP :','Connect Claude, Cursor, or your AI agent directly to our hosted HTTP MCP endpoint:')}}</p>
-<pre class="code-box">{{request.url_root.rstrip('/')}}/mcp</pre>
-<h2>2. {{t('Serveur MCP en CLI (uvx ou local)','MCP Server via CLI (uvx or Local)')}}</h2>
-<p>{{t('Pour tout utilisateur via uvx (sans base locale) :','For any external user via uvx (zero local DB required):')}}</p>
-<pre class="code-box">{
+<h1>Slop Letter <em>via MCP</em></h1>
+<p>{{t('Demandez à votre agent de résumer l’édition de 6 h, de comparer deux outils ou de retrouver les sources d’un article. Le serveur est en lecture seule.', 'Ask your agent to summarize the 6 AM issue, compare two tools or find the sources behind a story. The server is read-only.')}}</p>
+<b>Claude Code</b>
+<pre class="code-box"><code>claude mcp add --transport http slopletter https://slopletter.com/mcp</code></pre>
+<div class="setup">
+  <details><summary>Claude Desktop</summary>
+    <p>{{t('Ajoutez ce serveur dans','Add this server to')}} <code>claude_desktop_config.json</code>.</p>
+    <pre class="code-box">{
   "mcpServers": {
     "slopletter": {
       "command": "uvx",
-      "args": ["slopletter-mcp", "--url", "{{request.url_root.rstrip('/')}}"]
+      "args": ["slopletter-mcp", "--url", "https://slopletter.com"]
     }
   }
 }</pre>
-<p>{{t('Ou en local depuis ce dépôt :','Or locally from this checkout:')}}</p>
-<pre class="code-box">{
+  </details>
+  <details><summary>Cursor</summary>
+    <p>{{t('Ajoutez ce serveur dans','Add this server to')}} <code>.cursor/mcp.json</code>.</p>
+    <pre class="code-box">{
   "mcpServers": {
-    "slopletter": {
-      "command": "{{python_path}}",
-      "args": ["{{mcp_path}}"]
-    }
+    "slopletter": { "url": "https://slopletter.com/mcp" }
   }
 }</pre>
-<p>{{t('Outils MCP exposés :','Exposed MCP tools:')}} <code>get_latest_briefing</code>, <code>search_slopletter</code>, <code>get_osint_signals</code>, <code>get_yc_startups</code>, <code>compare_projects</code>.</p>
-<h2>2. {{t('Endpoints GEO & API Agents','GEO & Agent API Endpoints')}}</h2>
-<ul>
-<li><a href="/llms.txt">/llms.txt</a> — {{t('Index structuré pour moteurs IA','Structured index for AI answer engines')}}</li>
-<li><a href="/llms-full.txt">/llms-full.txt</a> — {{t('Digest complet en Markdown','Full Markdown digest for LLM ingestion')}}</li>
-<li><a href="/api/v1/latest?lang={{g.lang}}">/api/v1/latest</a> — {{t('Dernière édition & articles','Latest issue & stories')}}</li>
-<li><a href="/api/v1/signals">/api/v1/signals</a> — {{t('Signaux OSINT & confrontations','OSINT signals & confrontations')}}</li>
-<li><a href="/api/v1/startups">/api/v1/startups</a> — {{t('Radar startups YC & Launch HN','YC & Launch HN startup radar')}}</li>
-<li><a href="/api/v1/briefing?lang={{g.lang}}">/api/v1/briefing</a> — {{t('Briefing quotidien de 6h en JSON','Daily 6 AM briefing in JSON')}}</li>
-</ul>
+  </details>
+  <details><summary>uvx slopletter-mcp</summary>
+    <pre class="code-box">uvx slopletter-mcp --url https://slopletter.com</pre>
+  </details>
+</div>
+<button type="button" class="solid" id="mcp-test-btn" aria-controls="mcp-test-out">{{t('Tester le serveur MCP en direct','Test live MCP server')}}</button>
+<pre id="mcp-test-out" class="code-box" aria-live="polite" tabindex="0" hidden></pre>
+<section>
+<h2>{{t('Les 7 outils','Seven tools')}}</h2>
+<dl class="reference">
+  <dt>get_latest_briefing</dt><dd>{{t('Dernière édition et signaux du jour.','Latest issue and daily signals.')}}</dd>
+  <dt>search_slopletter</dt><dd>{{t('Recherche par mot-clé dans les articles, signaux et startups.','Search stories, signals and startups by keyword.')}}</dd>
+  <dt>get_story</dt><dd>{{t('Article, verdict et sources à partir du slug.','Read a story, verdict and sources by slug.')}}</dd>
+  <dt>get_by_level</dt><dd>{{t('Articles et signaux par niveau.','Filter stories and signals by experience level.')}}</dd>
+  <dt>get_osint_signals</dt><dd>{{t('Signaux OSINT classés par pertinence.','Browse ranked OSINT signals.')}}</dd>
+  <dt>get_yc_startups</dt><dd>{{t('Startups YC et Launch HN par promotion.','Find YC and Launch HN startups by batch.')}}</dd>
+  <dt>compare_projects</dt><dd>{{t('Comparaison de deux projets par nom ou URL.','Compare two projects by name or URL.')}}</dd>
+</dl>
+<h2>Prompts</h2>
+<dl class="reference">
+  <dt>morning_briefing</dt><dd>{{t('Résumer les décisions du jour en français ou en anglais.','Summarize today’s takeaways in French or English.')}}</dd>
+  <dt>confront_tools</dt><dd>{{t('Départager deux outils selon les preuves disponibles.','Choose between two tools using available evidence.')}}</dd>
+  <dt>evaluate_for_team</dt><dd>{{t('Évaluer un projet selon les contraintes de votre équipe.','Assess a project against your team’s constraints.')}}</dd>
+</dl>
+<h2>{{t('Ressources','Resources')}}</h2>
+<dl class="reference">
+  <dt>slopletter://latest/fr<br>slopletter://latest/en</dt><dd>{{t('Dernière édition','Latest issue')}}</dd>
+  <dt>slopletter://signals/today</dt><dd>{{t('Signaux du jour','Today’s signals')}}</dd>
+  <dt>slopletter://stories/{lang}/{slug}</dt><dd>{{t('Article par langue et identifiant','Story by language and slug')}}</dd>
+</dl>
+<small class="dev-links">API JSON
+  {% for path in ['latest','signals','startups','briefing'] %}
+  <a href="/api/v1/{{path}}{% if path in ['latest','briefing'] %}?lang={{g.lang}}{% endif %}">{{path}}</a>
+  {% endfor %}
+</small>
+<small class="dev-links"><a href="/llms.txt">slopletter://llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="{{base}}/feed.xml">RSS</a></small>
+</section>
 {% elif page=='sponsor' %}
 <h1>{{t('Sponsoriser Slop Letter','Sponsor Slop Letter')}}</h1>
 <p>{{t('Chaque matin à 6h, Slop Letter touche des décideurs, développeurs et curieux de l’IA — par e-mail, sur le web et via les agents IA (MCP & GEO).','Every morning at 6 AM, Slop Letter reaches AI builders, decision-makers, and learners — via email, web, and AI agents (MCP & GEO).')}}</p>

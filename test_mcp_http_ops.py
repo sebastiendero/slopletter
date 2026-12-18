@@ -3,6 +3,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from uuid import UUID
 from contextlib import closing
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -54,17 +55,96 @@ class EndpointTests(unittest.TestCase):
         self.assertEqual(response.headers["Access-Control-Allow-Origin"], "*")
         init = self.post(rpc("initialize")).json["result"]
         self.assertEqual(init["protocolVersion"], "2024-11-05")
-        self.assertEqual(response.json, dict(**init["serverInfo"], transport="http",
-                         protocolVersion=init["protocolVersion"], endpoint="https://slopletter.com/mcp",
-                         tools=[tool["name"] for tool in TOOLS]))
+        info = response.json
+        self.assertEqual(info, self.client.get("/.well-known/mcp.json").json)
+        self.assertEqual(info["name"], init["serverInfo"]["name"])
+        self.assertEqual(info["endpoint"], "https://slopletter.com/mcp")
+        self.assertEqual(info["transport"], "streamable-http")
+        self.assertEqual(info["tools"], [tool["name"] for tool in TOOLS])
+        self.assertEqual(len(info["tools"]), 7)
+        for tool in TOOLS:
+            self.assertEqual(tool["annotations"], dict(readOnlyHint=True, idempotentHint=True,
+                                                       openWorldHint=False))
+        self.assertEqual(len(info["prompts"]), 3)
+        self.assertEqual(len(info["resources"]), 4)
+        self.assertEqual(info["protocolVersions"], ["2025-03-26", "2024-11-05"])
+
+    def test_negotiation(self):
+        for value in ("2025-03-26", "2024-11-05", "unsupported"):
+            version = value if value != "unsupported" else "2024-11-05"
+            response = self.post(rpc("initialize", protocolVersion=value))
+            result = response.json["result"]
+            self.assertEqual(result["protocolVersion"], version)
+            self.assertEqual(response.headers["MCP-Protocol-Version"], version)
+            self.assertEqual(result["capabilities"], dict(tools=dict(listChanged=False),
+                             prompts=dict(listChanged=False), resources=dict(subscribe=False, listChanged=False)))
+            session = response.headers["Mcp-Session-Id"]
+            self.assertEqual(UUID(session).version, 4)
+            headers = {"Mcp-Session-Id": session}
+            listing = self.client.post("/mcp", headers=headers, json=rpc("tools/list"))
+            self.assertEqual(listing.headers["Mcp-Session-Id"], session)
+            self.assertEqual(listing.headers["MCP-Protocol-Version"], version)
+            self.assertEqual(listing.json["result"]["tools"], TOOLS)
+            self.assertEqual(self.client.delete("/mcp", headers=headers).status_code, 204)
+
+    def test_sse(self):
+        for accept in ("text/event-stream", "text/event-stream, */*", "application/json;q=0.2, text/event-stream"):
+            response = self.client.post("/mcp", headers={"Accept": accept}, json=rpc("ping"))
+            self.assertEqual(response.mimetype, "text/event-stream")
+            text = response.get_data(as_text=True)
+            self.assertTrue(text.startswith("event: message\ndata: ") and text.endswith("\n\n"))
+            self.assertEqual(json.loads(text.split("data: ")[1])["result"], {})
+        response = self.client.post("/mcp", headers={"Accept": "text/event-stream, application/json"},
+                                    json=rpc("ping"))
+        self.assertEqual(response.mimetype, "application/json")
+
+    def test_prompts(self):
+        prompts = self.post(rpc("prompts/list")).json["result"]["prompts"]
+        self.assertEqual(len(prompts), 3)
+        for name, args, expected in (
+                ("morning_briefing", {}, "lang=fr"),
+                ("confront_tools", dict(project_a="A", project_b="B"), "compare_projects"),
+                ("evaluate_for_team", dict(slug="atlas"), "small engineering team")):
+            result = self.post(rpc("prompts/get", name=name, arguments=args)).json["result"]
+            self.assertIn(expected, result["messages"][0]["content"]["text"])
+        self.assertIn("error", self.post(rpc("prompts/get", name="confront_tools")).json)
+
+    def test_story_and_level(self):
+        with self.db:
+            self.db.execute("""UPDATE stories SET project='Atlas', section='agents',
+                url='https://atlas.test', published='2020-01-01', en=?, fr=? WHERE slug='atlas'""",
+                (json.dumps(["Demo", "MIT", "Full text", "Try it"]),
+                 json.dumps(["Démo", "MIT", "Article", "Test"])))
+        template, = self.post(rpc("resources/templates/list")).json["result"]["resourceTemplates"]
+        uri = template["uriTemplate"].format(lang="en", slug="atlas")
+        resource = self.post(rpc("resources/read", uri=uri)).json["result"]["contents"][0]
+        story = json.loads(resource["text"])
+        self.assertEqual(story["body"], "Full text")
+        self.assertEqual(story["test"], "Try it")
+        self.assertEqual(story["verdict_code"], "test_now")
+        self.assertEqual(story["sources"], [["Atlas", "https://atlas.test"]])
+
+        def call(name, **args):
+            result = self.post(rpc("tools/call", name=name, arguments=args)).json["result"]
+            return json.loads(result["content"][0]["text"])
+
+        self.assertEqual(call("get_story", slug="atlas"), story)
+        self.assertEqual(call("get_story", slug="atlas", lang="fr")["body"], "Article")
+        self.assertIn("error", self.post(rpc("tools/call", name="get_story", arguments={"slug": "beta"})).json)
+        self.assertEqual(self.post(rpc("resources/read", uri=uri.replace("atlas", "beta"))).json["error"]["code"], -32002)
+        with patch("geo.PublicData.signals", return_value=[dict(level="advanced"), dict(level=story["level"])]):
+            group = call("get_by_level", level=story["level"], limit=1)
+            self.assertEqual(group["stories"][0]["slug"], "atlas")
+            self.assertEqual(group["signals"], [dict(level=story["level"])])
 
     def test_options(self):
         response = self.client.options("/mcp")
         self.assertEqual(response.status_code, 204)
         self.assertEqual(response.headers["Access-Control-Allow-Origin"], "*")
-        self.assertEqual(response.headers["Access-Control-Allow-Methods"], "GET, POST, OPTIONS")
+        self.assertEqual(response.headers["Access-Control-Allow-Methods"], "GET, POST, DELETE, OPTIONS")
         self.assertEqual(response.headers["Access-Control-Allow-Headers"],
-                         "Content-Type, Accept, Mcp-Session-Id")
+                         "Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version")
+        self.assertEqual(response.headers["Access-Control-Expose-Headers"], "Mcp-Session-Id, MCP-Protocol-Version")
 
     def test_list_and_call(self):
         self.assertEqual(self.post(rpc("tools/list")).json["result"]["tools"], TOOLS)

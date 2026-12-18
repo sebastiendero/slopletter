@@ -56,7 +56,7 @@ def classify_request(path, user_agent="", referrer="", utm_source=""):
     """Classify a request into (kind, agent, source) with zero PII."""
     clean_path = normalize_path(path)
     agent = detect_ai_agent(user_agent)
-    if clean_path == "/mcp":
+    if clean_path in ("/mcp", "/.well-known/mcp.json"):
         kind = "mcp_agent"
         agent = agent or "mcp_client"
     elif clean_path.startswith("/api/v1/") or clean_path in (
