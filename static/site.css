@@ -127,3 +127,20 @@ footer{gap:14px}footer .brand{width:100%}
 .signup{flex-wrap:wrap;gap:6px}
 .signup input{min-width:140px}
 .signup select{border:1px solid #d6d3cb;border-radius:5px;padding:9px 8px;background:#fff;font:inherit;font-size:13px;color:var(--ink)}
+.verdict-box{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 14px;margin:16px 0 20px;border:1px solid #d4dad9;border-radius:10px;background:#faf8f3;font-size:13px}
+.verdict-pill{display:inline-block;padding:3px 9px;border-radius:999px;font-weight:700;font-size:12px;letter-spacing:.01em}
+.verdict-test_now{background:#e2f5ea;color:#0f5132}
+.verdict-established{background:#e3ecff;color:#1749cf}
+.verdict-watch{background:#fff3d6;color:#7a4f01}
+.verdict-early{background:#fde8e8;color:#842029}
+.brief-strip{margin:24px 0 8px;padding:18px 20px;border:1px solid #d6d3cb;border-radius:12px;background:#faf8f3}
+.brief-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:13px}
+.brief-strip ul{margin:0;padding-left:18px;display:grid;gap:8px}
+.brief-strip li{line-height:1.4}
+.radar-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-bottom:16px}
+.radar-preview>div{padding:16px 18px;border:1px solid #d4dad9;border-radius:12px;background:#fff}
+.radar-preview h3{font-size:17px;margin-bottom:12px}
+.radar-preview p{margin:0 0 12px;font-size:14px;line-height:1.4}
+.radar-preview small{opacity:.78}
+.sources-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.sources-list .source{margin:0}

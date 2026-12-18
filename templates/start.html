@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+{% set paths = [
+  ('beginner', t('Débutant','Beginner'), t('Demandez à un assistant de résumer un texte que vous connaissez, puis repérez ce qu’il a oublié ou inventé.', 'Ask an assistant to summarize a text you know well, then check what it left out or made up.')),
+  ('practitioner', t('Builder','Practitioner'), t('Automatisez une tâche récurrente, puis mesurez le temps gagné sur cinq exemples, corrections comprises.', 'Automate a recurring task and measure the time saved across five examples, including corrections.')),
+  ('advanced', t('Expert','Advanced'), t('Comparez deux modèles sur vos cas d’échec et mesurez le coût et la latence de chaque réponse correcte.', 'Run two models on cases that previously failed and measure cost and latency per correct answer.'))
+] %}
+<article>
+  <span class="tag">{{t('Le guide Slop Letter','The Slop Letter guide')}}</span>
+  <h1>{{jsonld.name}} <em>{{t('sans perdre son temps','without wasting time')}}</em></h1>
+  <p class="lead">{{t('Choisissez votre niveau, ouvrez un article et faites le test proposé avec un exemple de votre quotidien.', 'Pick your level, open one story and try its test on something you do every day.')}}</p>
+  <div class="stats-grid">
+    {% for level, label, goal in paths %}
+    <a class="stat" href="#{{level}}"><b>0{{loop.index}}</b>{{label}} ↓</a>
+    {% endfor %}
+  </div>
+  {% for level, label, goal in paths %}
+  <section id="{{level}}">
+    <h2>{{label}}</h2>
+    <p>{{goal}}</p>
+    {% for item in tracks[level] %}
+    <a class="line" href="{{base}}/stories/{{item.slug}}">
+      <span>{{item.category}}</span>
+      <div><h3>{{item.title}}</h3><p>{{item.summary}}</p></div>
+      <b aria-hidden="true">→</b>
+    </a>
+    {% endfor %}
+    <a class="link" href="{{base}}/articles?level={{level}}">{{t('Tous les articles','All stories')}} · {{label}} →</a>
+  </section>
+  {% endfor %}
+  {% if fresh_picks %}
+  <section>
+    <h2>{{t('Projets à suivre cette semaine','Projects to watch this week')}}</h2>
+    <p>{{t('Le Radar a recoupé plusieurs sources pour chaque projet.', 'Radar found supporting evidence from multiple sources for each project.')}}</p>
+    {% for pick in fresh_picks %}
+    <a class="line" href="{{base}}/compare?{{ {'a':pick.topic}|urlencode }}">
+      <span>{{t('Solidité','Substance')}} {{pick.substance_score}}/100</span>
+      <h3>{{pick.title}}</h3><b aria-hidden="true">→</b>
+    </a>
+    {% endfor %}
+  </section>
+  {% endif %}
+  <section>
+    <h2>{{t('Comment utiliser Slop Letter en 5 minutes par jour','How to use Slop Letter in 5 minutes a day')}}</h2>
+    <p><strong>1 min ·</strong> {{t('Dans','In')}} <a href="#newsletter">{{t('la newsletter de 6h','the 6 AM newsletter')}}</a>{{t(', choisissez un outil qui répond à votre problème du jour.', ', pick one tool that could solve a problem you have today.')}}</p>
+    <p><strong>2 min ·</strong> {{t('Sur le','On')}} <a href="{{base}}/radar">Radar</a>{{t(', ouvrez une source et vérifiez ce qui a changé cette semaine.', ', open a source and check what changed this week.')}}</p>
+    <p><strong>2 min ·</strong> <a href="{{base}}/compare">{{t('Comparez deux projets','Compare two projects')}}</a> {{t('et gardez celui que vous voulez tester.', 'and save the one you want to test.')}}</p>
+    <aside>{{t('Vous utilisez un agent IA ?', 'Using an AI agent?')}} <a href="{{base}}/agents">{{t('Guide de connexion MCP','MCP setup guide')}}</a> · <a href="https://slopletter.com/mcp">https://slopletter.com/mcp</a></aside>
+  </section>
+</article>
+<aside class="join" id="newsletter">
+  <h2>{{t('Recevoir le brief de 6h','Get the 6 AM briefing')}}</h2>
+  {{signup()}}
+</aside>
+{% endblock %}

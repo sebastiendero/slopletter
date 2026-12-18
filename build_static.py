@@ -151,7 +151,7 @@ def build_site(
                 db.close()
 
             # Render HTML pages for FR & EN
-            static_pages = ("", "articles", "archives", "agents", "sponsor", "about", "privacy")
+            static_pages = ("", "articles", "archives", "radar", "start", "compare", "agents", "sponsor", "about", "privacy")
             for lang in ("fr", "en"):
                 for p in static_pages:
                     route = f"/{lang}/{p}"
@@ -164,6 +164,12 @@ def build_site(
                         out / lang / "stories" / slug / "index.html",
                         base_path=clean_base,
                         is_html=True,
+                    )
+                    _write_route(
+                        client,
+                        f"/{lang}/cards/{slug}.svg",
+                        out / lang / "cards" / f"{slug}.svg",
+                        is_html=False,
                     )
                 for iid in issue_ids:
                     _write_route(

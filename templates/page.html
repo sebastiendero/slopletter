@@ -1,15 +1,31 @@
 {% extends "base.html" %}
 {% macro card(r) %}
-<a class="story" href="{{base}}/stories/{{r.slug}}"><img src="/static/{{r.art}}.svg" class="art" alt=""><span class="tag">{{r.category}} · {{r.level_label}}</span><h3>{{r.title}}</h3></a>
+<a class="story" href="{{base}}/stories/{{r.slug}}"><img src="{{base}}/cards/{{r.slug}}.svg" class="art" alt=""><span class="tag">{{r.category}} · {{r.level_label}}{% if r.meta %} · {{r.meta.verdict_label}}{% endif %}</span><h3>{{r.title}}</h3></a>
 {% endmacro %}
 {% macro sponsor_box(s) %}
 {% if s %}<aside class="sponsor-slot"><span class="tag">{{t('Partenaire','Partner')}} · {{s.name}}</span><h3>{{s.tagline}}</h3><p>{{s.body}}</p><a class="link" rel="noopener noreferrer sponsored" target="_blank" href="/r/{{s.id}}?c=web">{{s.cta}} ↗</a></aside>{% endif %}
 {% endmacro %}
+{% macro verdict_bar(r) %}
+{% if r.meta %}
+<div class="verdict-box">
+<span class="verdict-pill verdict-{{r.meta.verdict_code}}">{{r.meta.verdict_label}}</span>
+<span><b>{{t('Licence','License')}}:</b> {{r.meta.license}}</span>
+{% if r.meta.stars %}<span><b>GitHub:</b> {{'{:,}'.format(r.meta.stars).replace(',', ' ' if not en else ',')}} ★</span>{% endif %}
+{% if r.meta.batch %}<span><b>YC:</b> {{r.meta.batch}}</span>{% endif %}
+<span><b>{{t('Lecture','Read')}}:</b> {{r.meta.read_minutes}} min</span>
+<span><b>{{t('Niveau','Level')}}:</b> {{r.level_label}}</span>
+</div>
+{% endif %}
+{% endmacro %}
 {% macro article(r) %}
+{{verdict_bar(r)}}
 <p class="lead">{{r.summary}}</p>
 {% for part in r.body.split('\n\n') %}<p>{{part}}</p>{% endfor %}
-<aside><b>{{t('Le test à faire','What to test')}}</b><p>{{r.test}}</p></aside>
-<a class="source" rel="noopener noreferrer" target="_blank" href="{{r.url}}">{{t('Voir','Explore')}} {{r.project}} ↗</a>
+<aside><b>{{t('Le test à faire (5 min)','What to test (5 min)')}}</b><p>{{r.test}}</p></aside>
+<div class="sources-list">
+{% if r.meta and r.meta.sources %}{% for label, link in r.meta.sources %}<a class="source" rel="noopener noreferrer" target="_blank" href="{{link}}">{{label}} ↗</a>{% endfor %}{% else %}<a class="source" rel="noopener noreferrer" target="_blank" href="{{r.url}}">{{t('Voir','Explore')}} {{r.project}} ↗</a>{% endif %}
+<a class="source" href="{{base}}/compare?a={{r.project|urlencode}}&b=ollama">{{t('Comparer sur le banc','Compare on bench')}} →</a>
+</div>
 {% endmacro %}
 {% block content %}
 {% if page=='home' %}
@@ -23,12 +39,23 @@
 <a class="preview" href="{{base}}/issues/{{issue.id}}" aria-label="{{issue[g.lang]}}"><span class="phone">
 <span class="status">9:41<i></i>••• ▰</span>
 <span class="brand">{% include 'logo.html' %}</span><span class="date">{{issue.published|issue_date}} &nbsp; / &nbsp; {{t('N°','Issue')}} {{'%02d'|format(issue.id)}}</span>
-<img class="art" alt="" src="/static/{{selected[0].art}}.svg"><strong>{{selected[0].title}}</strong><small>{{selected[0].summary}}</small>
+<img class="art" alt="" src="{{base}}/cards/{{selected[0].slug}}.svg"><strong>{{selected[0].title}}</strong><small>{{selected[0].summary}}</small>
 </span></a>
+</section>
+<section class="brief-strip">
+<div class="brief-head"><b>{{t('L’essentiel de 6h00 en 30 secondes','The 6 AM briefing in 30 seconds')}}</b><span>{{issue.published|issue_date}} · {{t('N°','Issue')}} {{'%02d'|format(issue.id)}}</span></div>
+<ul>{% for r in selected[:4] %}<li><a href="{{base}}/stories/{{r.slug}}"><b>{{r.project}}</b> — {{r.summary}}</a>{% if r.meta %} <span class="verdict-pill verdict-{{r.meta.verdict_code}}">{{r.meta.verdict_label}}</span>{% endif %}</li>{% endfor %}</ul>
 </section>
 <div class="row"><h2>{{t('À la une','Top stories')}}</h2><a href="{{base}}/issues/{{issue.id}}">{{t('L’édition complète','Full issue')}} ↗</a></div>
 <section class="grid">{% for r in selected[:3] %}{{card(r)}}{% endfor %}</section>
 {{sponsor_box(sponsor)}}
+{% if radar_preview and (radar_preview.leads or radar_preview.startups) %}
+<div class="row"><h2>{{t('En direct sur le Radar','Live on the Radar')}}</h2><a href="{{base}}/radar">{{t('Ouvrir le Radar complet','Open full Radar')}} ↗</a></div>
+<section class="radar-preview">
+<div><h3>{{t('Signaux GitHub & OSINT','GitHub & OSINT signals')}}</h3>{% for l in radar_preview.leads %}<p><a rel="noopener noreferrer" target="_blank" href="{{l.topic}}"><b>{{l.title}}</b></a>{% if l.stars %} · {{'{:,}'.format(l.stars).replace(',', ' ' if not en else ',')}} ★{% endif %}<br><small>{{l.confrontation_note}}</small></p>{% endfor %}</div>
+<div><h3>{{t('Startups YC & Launch HN','YC & Launch HN startups')}}</h3>{% for st in radar_preview.startups %}<p><a rel="noopener noreferrer" target="_blank" href="{{st.url}}"><b>{{st.name}}</b></a>{% if st.batch %} ({{st.batch}}){% endif %}{% if st.one_liner %}<br><small>{{st.one_liner}}</small>{% endif %}</p>{% endfor %}</div>
+</section>
+{% endif %}
 <div class="row"><h2>{{t('À explorer','More to explore')}}</h2><a href="{{base}}/articles">{{t('Tous les articles','All stories')}} ↗</a></div>
 {% for r in (rows.values()|rejectattr('slug','in',issue.slugs.split(','))|list)[:5] %}<a class="line" href="{{base}}/stories/{{r.slug}}"><span>{{r.category}} · {{r.level_label}}</span><div><h3>{{r.title}}</h3><p>{{r.summary}}</p></div><b>↗</b></a>{% endfor %}
 {% elif page=='articles' %}
@@ -42,8 +69,9 @@
 <article>
 {% if page=='story' %}
 <a href="{{base}}/articles">{{story.category}}</a> / {{story.level_label}} / {{story.published|issue_date}}
-<h1>{{story.title}}</h1><img class="art" src="/static/{{story.art}}.svg" alt="">{{article(story)}}
+<h1>{{story.title}}</h1><img class="art" src="{{base}}/cards/{{story.slug}}.svg" alt="">{{article(story)}}
 {% if editor %}<p><a href="/desk?edit={{story.slug}}#write">Edit</a></p>{% endif %}
+{% if related %}<div class="row"><h2>{{t('À lire aussi','Related stories')}}</h2><a href="{{base}}/start">{{t('Guide par niveau','Start guide')}} ↗</a></div><section class="grid">{% for r in related %}{{card(r)}}{% endfor %}</section>{% endif %}
 {% elif page=='issue' %}
 <a href="{{base}}/archives">Archives</a> / {{issue.published|issue_date}}
 <h1>{{issue[g.lang]}}</h1>

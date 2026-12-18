@@ -5,16 +5,20 @@ from pathlib import Path
 from flask import Flask, request, g, render_template, redirect, abort, Response
 from urllib.parse import urlsplit
 from content import SEED
+import confrontation
 import draft_edition
+import editorial_cards
 import email_ops
 import geo
 import mcp_http
 import ops
+import osint_sources
 import public_snapshot
 import radar_ui
 import resend_client
 import sponsor_metrics
 import sponsors
+import start_guide
 import subscribers
 import traffic
 
@@ -241,6 +245,18 @@ def create(path=DATABASE, editor=False):
     def start():
         return redirect("/fr/")
 
+    @app.get("/<any(fr,en):lang>/cards/<slug>.svg")
+    def story_card_svg(lang, slug):
+        rows = stories(g.db, lang)
+        item = rows.get(slug)
+        if not item:
+            abort(404)
+        meta = editorial_cards.extract_story_card_meta(item, scout_db_path(), lang)
+        svg = editorial_cards.render_story_svg(item, meta, lang)
+        res = Response(svg, mimetype="image/svg+xml")
+        res.headers["Cache-Control"] = "public, max-age=3600"
+        return res
+
     @app.get("/<any(fr,en):lang>/")
     @app.get("/<any(fr,en):lang>/<any(articles,archives,privacy,about,agents,sponsor,'feed.xml'):page>")
     @app.get("/<lang>/issues/<int:number>")
@@ -267,7 +283,33 @@ def create(path=DATABASE, editor=False):
             )
         elif page not in ("home", "articles", "archives", "privacy", "about", "agents", "sponsor"):
             abort(404)
+        scout_path = scout_db_path()
+        for r in rows.values():
+            r["meta"] = editorial_cards.extract_story_card_meta(r, scout_path, lang)
         selected = [rows[k] for k in issue["slugs"].split(",") if k in rows]
+        if not selected:
+            selected = list(rows.values())[:3]
+        radar_preview = None
+        if page == "home" and scout_path.is_file():
+            try:
+                sdb = sqlite3.connect(scout_path.resolve().as_uri() + "?mode=ro", uri=True)
+                try:
+                    now_ts = int(time.time())
+                    top_leads = confrontation.confront_leads(sdb, now_ts)[:3]
+                    top_startups = osint_sources.list_startups(sdb, limit=3)
+                    radar_preview = {"leads": top_leads, "startups": top_startups}
+                finally:
+                    sdb.close()
+            except Exception:
+                radar_preview = None
+        related = (
+            [r for r in rows.values() if r["slug"] != story["slug"]][:3]
+            if story
+            else []
+        )
+        site_origin = geo.origin(request.url_root)
+        og_slug = story["slug"] if story else (selected[0]["slug"] if selected else None)
+        og_image = f"{site_origin}/{lang}/cards/{og_slug}.svg" if og_slug else None
         query = request.args.get("q", "").strip()[:100]
         category = request.args.get("category", "")
         level = request.args.get("level", "")
@@ -287,7 +329,7 @@ def create(path=DATABASE, editor=False):
         if sponsor and page in ("home", "issue"):
             with g.db:
                 sponsor_metrics.record_impression(g.db, sponsor["id"], "web")
-        kit_stats = sponsors.media_kit_stats(g.db, scout_db_path()) if page == "sponsor" else None
+        kit_stats = sponsors.media_kit_stats(g.db, scout_path) if page == "sponsor" else None
         jsonld = geo.build_jsonld(page, lang, request.url_root, story=story, issue=issue)
         return render_template(
             "page.html",
@@ -296,6 +338,8 @@ def create(path=DATABASE, editor=False):
             issues=issues,
             story=story,
             selected=selected,
+            related=related,
+            radar_preview=radar_preview,
             rows=rows,
             matches=matches,
             q=query,
@@ -304,6 +348,7 @@ def create(path=DATABASE, editor=False):
             sponsor=sponsor,
             kit_stats=kit_stats,
             jsonld=jsonld,
+            og_image=og_image,
             mcp_path=str(ROOT / "mcp_server.py"),
             python_path=str(ROOT / ".venv" / "bin" / "python"),
         )
@@ -472,6 +517,7 @@ def create(path=DATABASE, editor=False):
     mcp_http.register_mcp_http(app, path, scout_db_path())
     ops.register_ops(app, lambda: g.db, scout_db_path())
     radar_ui.register_radar(app, scout_db_path)
+    start_guide.register_start_guide(app, stories, scout_db_path)
     if editor:
         from desk import register
 

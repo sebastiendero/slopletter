@@ -335,7 +335,7 @@ def register_geo(app, letter_db_getter, scout_db_path=None):
         root = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
         urls = [data.site + "/llms.txt"]
         for lang in LANGS:
-            urls.extend(f"{data.site}/{lang}/{p}" for p in ("", "articles", "archives", "agents", "sponsor"))
+            urls.extend(f"{data.site}/{lang}/{p}" for p in ("", "articles", "archives", "radar", "start", "compare", "agents", "sponsor"))
             urls.extend(s["permalink"] for s in data.stories(lang))
             urls.extend(i["url"] for i in data.issues(lang))
         for url in urls:
