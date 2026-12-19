@@ -180,6 +180,7 @@ article li::marker{color:var(--blue)}
 .reference dt{font:600 14px/1.6 ui-monospace,monospace;padding-right:14px}
 .dev-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px}
 .dev-links a{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:400}
+.hp{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
 @media(max-width:620px){
   .reference{display:block}
   .reference dt{padding-bottom:4px}

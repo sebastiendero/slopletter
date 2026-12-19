@@ -34,7 +34,7 @@ def seed_default_sponsor(db):
             "Show what your team is building with one practical example.",
             "Devenir partenaire",
             "Sponsor Slop Letter",
-            origin + "/sponsor",
+            origin + "/fr/sponsor",
             int(time.time()),
         ),
     )

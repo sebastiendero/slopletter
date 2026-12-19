@@ -141,9 +141,36 @@ def create(path=DATABASE, editor=False):
         trusted.append(".vercel.app")
     app.config.update(MAX_CONTENT_LENGTH=100000, TRUSTED_HOSTS=trusted)
     limiter = ops.RateLimiter(max_requests=10, window_seconds=300)
+    mcp_limiter = ops.RateLimiter(max_requests=60, window_seconds=60)
+
+    def client_ip():
+        if os.getenv("VERCEL"):
+            for header in ("X-Vercel-Forwarded-For", "X-Real-Ip", "X-Forwarded-For"):
+                raw = request.headers.get(header, "").strip()
+                if raw:
+                    return raw.split(",", 1)[0].strip()[:64]
+        return request.remote_addr or "local"
 
     @app.before_request
     def setup():
+        if (
+            request.method == "POST"
+            and request.path == "/mcp"
+            and not mcp_limiter.allow(client_ip())
+        ):
+            return (
+                Response(
+                    json.dumps(
+                        {
+                            "jsonrpc": "2.0",
+                            "id": None,
+                            "error": {"code": -32000, "message": "Rate limit exceeded"},
+                        }
+                    ),
+                    status=429,
+                    mimetype="application/json",
+                )
+            )
         if (
             request.method == "POST"
             and request.path not in ("/mcp", "/webhooks/email")
@@ -198,16 +225,35 @@ def create(path=DATABASE, editor=False):
             f"default-src 'self'; script-src {script_src}; connect-src {connect_src}; "
             "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
         )
-        res.headers.update(
-            {
-                "X-Content-Type-Options": "nosniff",
-                "Content-Security-Policy": csp,
-                "Referrer-Policy": "same-origin",
-                "Cache-Control": "private, no-store"
-                if request.endpoint != "static"
-                else "no-cache",
-            }
+        is_public_cacheable = (
+            not editor
+            and request.method == "GET"
+            and res.status_code == 200
+            and request.endpoint != "static"
+            and not request.path.startswith(
+                ("/desk", "/mcp", "/webhooks", "/healthz", "/r/")
+            )
+            and not re.match(r"^/(?:fr|en)/(?:pending|confirm/|unsubscribe/)", request.path)
         )
+        if request.endpoint == "static":
+            cache_control = "public, max-age=3600" if os.getenv("VERCEL") else "no-cache"
+        elif is_public_cacheable:
+            cache_control = res.headers.get(
+                "Cache-Control",
+                "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+            )
+        else:
+            cache_control = "private, no-store"
+        sec_headers = {
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": csp,
+            "Referrer-Policy": "same-origin",
+            "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+            "Cache-Control": cache_control,
+        }
+        if request.is_secure or os.getenv("VERCEL"):
+            sec_headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        res.headers.update(sec_headers)
         return res
 
     @app.template_filter("format_body")
@@ -264,6 +310,10 @@ def create(path=DATABASE, editor=False):
     @app.get("/")
     def start():
         return redirect("/fr/")
+
+    @app.get("/sponsor")
+    def sponsor_root():
+        return redirect("/fr/sponsor", 302)
 
     @app.get("/<any(fr,en):lang>/cards/<slug>.svg")
     def story_card_svg(lang, slug):
@@ -375,8 +425,10 @@ def create(path=DATABASE, editor=False):
 
     @app.post("/<lang>/subscribe")
     def subscribe(lang):
-        if not limiter.allow(request.remote_addr or "local"):
+        if not limiter.allow(client_ip()):
             return render_template("page.html", page="invalid"), 429
+        if request.form.get("website", "").strip():
+            return redirect(f"/{lang}/pending", 303)
         email = request.form.get("email", "").strip().lower()
         if (
             len(email) > 254
@@ -519,15 +571,17 @@ def create(path=DATABASE, editor=False):
 
     @app.post("/webhooks/email")
     def email_webhook():
+        expected = os.getenv("EMAIL_WEBHOOK_SECRET", "").strip()
+        if not expected:
+            return {"error": "Webhook disabled"}, 503
         payload = request.get_json(silent=True)
         if not isinstance(payload, dict):
             return {"error": "Invalid JSON"}, 400
-        expected = os.getenv("EMAIL_WEBHOOK_SECRET", "")
-        provided = request.headers.get("X-Webhook-Secret") or request.args.get("secret", "")
+        provided = request.headers.get("X-Webhook-Secret", "")
         try:
             with g.db:
                 res = email_ops.process_bounce_webhook(
-                    g.db, payload, expected_secret=expected or None, provided_secret=provided
+                    g.db, payload, expected_secret=expected, provided_secret=provided
                 )
         except PermissionError:
             abort(403)

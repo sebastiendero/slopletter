@@ -21,6 +21,7 @@
     <button>{{t('S’inscrire','Subscribe')}}</button>
   </div>
   <input type="hidden" name="ref" value="{{request.args.get('ref','')}}">
+  <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
   <label>{{t('Niveau','Level')}} <select name="level" aria-label="{{t('Niveau','Level')}}"><option value="all">{{t('Tous niveaux','All levels')}}</option><option value="beginner">{{t('Débutant','Beginner')}}</option><option value="practitioner">{{t('Builder','Builder')}}</option><option value="advanced">{{t('Expert','Expert')}}</option></select></label>
 </form>
 {% endmacro %}
