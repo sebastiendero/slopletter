@@ -1,49 +1,49 @@
 # Kit VPS Paperclip — Rédaction Multi-Agents Slop Letter (`slopletter.com`)
 
-Ce guide permet de faire tourner sur **ton VPS existant (0 € de coût supplémentaire)** une vraie équipe éditoriale Paperclip + **Monid (X + Reddit 24/7)** qui brainstorme, challenge, teste et publie automatiquement sur **`https://slopletter.com`** (Vercel).
+Ce guide permet de faire tourner sur **ton VPS Linux existant (0 € de coût supplémentaire, zéro exécution sur ton Mac)** une équipe éditoriale **Paperclip à 4 agents** branchée sur le serveur MCP **`https://slopletter.com/mcp`** (Streamable HTTP `2025-03-26`) et sur les collecteurs cloud GitHub Actions (**Monid `$0` X + Reddit + TinyFish**, GitHub, YC, HN, HF Trending, Lobste.rs, Blogs IA).
+
+Tous les fichiers prêts à importer (organigramme JSON, 4 prompts système et script d’installation) sont dans [`paperclip/`](../paperclip/README.md).
 
 ---
 
-## 1. Préparer le VPS (5 minutes)
+## 1. Préparer le VPS en 1 commande (3 minutes)
 
 ```sh
-# 1. Cloner le dépôt et installer Python + Monid CLI
 git clone https://github.com/sebastiendero/slopletter.git ~/slopletter
-cd ~/slopletter
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-npm install -g @monid-ai/cli
+bash ~/slopletter/paperclip/setup-vps.sh
+```
 
-# 2. Authentifier Monid une fois pour toutes sur le VPS (pour X & Reddit 24/7)
-monid whoami   # ou suivre la commande de login Monid
+Le script :
+- crée le `.venv` Python et installe `requirements.txt`,
+- installe `@monid-ai/cli` si `npm` est présent,
+- initialise `~/.slopletter.env` (`chmod 600`) pour `OPENROUTER_API_KEY`, `MONID_API_KEY` et `GITHUB_TOKEN`,
+- exécute les tests offline et vérifie `https://slopletter.com/.well-known/mcp.json`.
 
-# 3. Exporter les variables d'environnement (OpenRouter :free + GitHub)
-cat <<'EOF' > ~/.slopletter.env
-export OPENROUTER_API_KEY="sk-or-..."
-export GITHUB_TOKEN="ghp_..."
-export SITE_URL="https://slopletter.com"
-EOF
-chmod 600 ~/.slopletter.env
+Si tu utilises `monid` aussi depuis le VPS :
+```sh
+source ~/.slopletter.env
+monid keys add -k "$MONID_API_KEY" -l main
 ```
 
 ---
 
-## 2. L'Organigramme de la Rédaction dans Paperclip (5 Agents)
+## 2. L’organigramme Paperclip (4 agents, zéro bruit)
 
-Dans Paperclip, crée une entreprise **« Slop Letter »**, pointe son workspace sur `~/slopletter`, et configure **OpenRouter `:free`** (`openrouter/free` ou `meta-llama/llama-3.3-70b-instruct:free`) + notre MCP **`https://slopletter.com/mcp`**.
+Défini dans [`paperclip/org.json`](../paperclip/org.json) :
 
-| # | Rôle Paperclip | Responsabilité | Outils / Commandes |
+| # | Agent Paperclip | Prompt prêt à coller | Responsabilité |
 |---|---|---|---|
-| **1** | **OSINT Scout** *(Veille 24/7)* | Lance `scheduler_daily.py --run-now` (GitHub, YC, HN + commentaires, HF Papers, ArXiv, AI Labs, X & Reddit via Monid), repère les signaux faibles et ouvre un ticket « Candidats du jour ». | `.venv/bin/python scheduler_daily.py --run-now`, MCP `get_osint_signals`, `get_yc_startups` |
-| **2** | **Fact-Checker & Testeur** *(Avocat du Diable)* | Lit `docs/EDITORIAL_CHARTER.md` et la Kill List. Vérifie licences, contributeurs, commentaires HN/Reddit, clone les 2 meilleurs repos en sandbox pour tester le quickstart, et tranche **KEEP / SHARPEN / KILL** avec objections obligatoires. | `research_enricher.py`, sandbox git clone, MCP `compare_projects` |
-| **3** | **Rédactrice en Chef** *(Editor-in-Chief)* | Lit le débat entre le Scout et le Fact-Checker, sélectionne les **4 sujets équilibrés** (Signal du Matin · Startup YC · Débutant · Expert), définit le fil rouge de l'édition de 6h00 et assigne les angles. | `docs/EDITORIAL_CHARTER.md`, `newsroom.py` |
-| **4** | **Plume Aktionnaire** *(Writer FR/EN)* | Rédige les 4 articles bilingues (~180–250 mots, 3 paragraphes : Les faits / Pourquoi ça compte / Le filtre OSINT + test 5 min) en intégrant toutes les objections du Fact-Checker, génère `public_data/daily_issue.json`, puis `git push origin main` → **Vercel déploie `slopletter.com` en 10s**. | `.venv/bin/python public_snapshot.py --src-scout data/scout.db --out-dir public_data --days 14 --fetch-live --newsroom` |
-| **5** | **Growth & Sponsors** *(Distribution & Sales)* | Transforme la meilleure confrontation OSINT du matin en 1 thread X + 1 post LinkedIn FR, et sort chaque semaine les 10 startups YC / breakouts les plus chauds à démarcher pour le slot sponsor de `slopletter.com/sponsor`. | `reports/newsroom-*.md`, `public_data/daily_issue.json`, MCP `get_yc_startups` |
+| **1** | **OSINT Scout** | `paperclip/agents/01-osint-scout.md` | Lit le Radar via MCP (`get_osint_signals`, `get_yc_startups`) et propose 5 candidats (`hidden_gem`, `cross_world_buzz`, `switching_chatter`, YC). |
+| **2** | **Tester & Devil’s Advocate** | `paperclip/agents/02-tester-challenger.md` | Applique la Kill List (`docs/EDITORIAL_CHARTER.md`), vérifie licences/issues/réponses X & Reddit, **clone et teste le candidat #1 en sandbox VPS** et tranche `KEEP / SHARPEN / KILL`. |
+| **3** | **Editor-in-Chief & Writer** | `paperclip/agents/03-editor-writer.md` | Tranche la Une (1 enquête 380–520 mots + 2 brèves 140–220 mots), rédige FR/EN sans slop, sauvegarde `reports/newsroom-YYYY-MM-DD.md`, puis `git push origin main` → **Vercel déploie `slopletter.com` en 10 s**. |
+| **4** | **Growth & Sponsors** | `paperclip/agents/04-growth-sponsors.md` | Transforme la Une en 1 post LinkedIn FR + 1 thread X prêts à publier et sort chaque mardi 10 prospects YC/breakout pour `https://slopletter.com/fr/sponsor`. |
 
 ---
 
-## 3. Boucle Quotidienne (06h00 Paris)
-1. **00h00 / 06h00 / 12h00 / 18h00 :** L'OSINT Scout collecte et met à jour `data/scout.db` (avec Monid X + Reddit actif 24/7).
-2. **21h00 (veille) ou 05h00 :** Conférence de rédaction Paperclip (Scout → Fact-Checker → Rédactrice en Chef → Plume). Le compte-rendu du débat est enregistré dans `reports/newsroom-YYYY-MM-DD.md`.
-3. **05h45 :** Publication (`git push origin main`) → Vercel met en ligne `https://slopletter.com` automatiquement.
-4. **06h00 :** Envoi automatique via Resend (`python broadcast_resend.py --send`).
+## 3. Rythme automatique (Europe/Paris)
+
+1. **Toutes les 6 h (GitHub Actions cloud)** : `monid_osint.py` (X + réponses X + Reddit + TinyFish, verrouillé à `$0.00`) + `scheduler_daily.py` mettent à jour `public_data/scout.db`.
+2. **04h30 – 05h45 (Paperclip VPS)** : Conférence de rédaction (`OSINT Scout` → `Tester & Devil’s Advocate` avec test sandbox → `Editor-in-Chief & Writer` → veto humain optionnel → `git push origin main` → Vercel).
+3. **06h00 (GitHub Actions + Resend)** : envoi automatique de l’édition du jour (`broadcast_resend.py --send`).
+4. **06h30 (Paperclip VPS)** : `Growth & Sponsors` prépare ton post LinkedIn FR et ton thread X du matin.
+5. **Lundi 10h00** : audit **J+30** (*« On vous en avait parlé il y a 30 jours, qu’est-ce que c’est devenu ? »*).

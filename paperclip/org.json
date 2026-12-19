@@ -1,0 +1,91 @@
+{
+  "company": {
+    "name": "Slop Letter",
+    "mission": "Every morning at 06:00 Europe/Paris, publish a zero-slop bilingual (FR/EN) AI testing bench, breakout startup radar, and verified tool verdicts for humans and MCP agents.",
+    "website": "https://slopletter.com",
+    "timezone": "Europe/Paris",
+    "workspace": "~/slopletter",
+    "charter": "docs/EDITORIAL_CHARTER.md"
+  },
+  "mcp_servers": {
+    "slopletter": {
+      "transport": "streamable-http",
+      "protocolVersion": "2025-03-26",
+      "url": "https://slopletter.com/mcp",
+      "discovery": "https://slopletter.com/.well-known/mcp.json",
+      "readOnly": true
+    }
+  },
+  "model_routing": {
+    "default_provider": "openrouter",
+    "free_models": [
+      "openrouter/free",
+      "meta-llama/llama-3.3-70b-instruct:free",
+      "google/gemma-3-27b-it:free",
+      "deepseek/deepseek-chat-v3-0324:free"
+    ],
+    "notes": "Zero-cost default via OpenRouter :free. Upgrade Editor-in-Chief to Claude Sonnet or GPT-4o only when revenue justifies it."
+  },
+  "agents": [
+    {
+      "id": "osint-scout",
+      "name": "OSINT Scout",
+      "role": "Signal & Gem Hunter",
+      "reports_to": "editor-writer",
+      "prompt_file": "paperclip/agents/01-osint-scout.md",
+      "schedule": "0 4,10,16,22 * * *",
+      "tools": ["mcp:slopletter", "shell:readonly"],
+      "deliverable": "Daily candidate slate ticket (5 sourced candidates: hidden_gem, cross_world_buzz, switching_chatter, YC/Launch HN)."
+    },
+    {
+      "id": "tester-challenger",
+      "name": "Tester & Devil's Advocate",
+      "role": "Fact-Checker & Hands-On Sandbox Bench",
+      "reports_to": "editor-writer",
+      "prompt_file": "paperclip/agents/02-tester-challenger.md",
+      "schedule": "30 4 * * *",
+      "tools": ["mcp:slopletter", "shell:sandbox"],
+      "deliverable": "KEEP / SHARPEN / KILL verdicts, mandatory objections, real license/issues audit, and 1 real sandbox test log on the #1 candidate."
+    },
+    {
+      "id": "editor-writer",
+      "name": "Editor-in-Chief & Writer",
+      "role": "Editorial Line, 2-Speed Copy & Publishing",
+      "reports_to": "human-founder",
+      "prompt_file": "paperclip/agents/03-editor-writer.md",
+      "schedule": "0 5 * * *",
+      "tools": ["mcp:slopletter", "shell:publish"],
+      "deliverable": "Bilingual FR/EN edition (1 Lead Feature 400-520 words + 2 Briefs 140-220 words), minutes in reports/newsroom-YYYY-MM-DD.md, git push to main -> Vercel live."
+    },
+    {
+      "id": "growth-sponsors",
+      "name": "Growth & Sponsors",
+      "role": "Distribution & Partner Pipeline",
+      "reports_to": "human-founder",
+      "prompt_file": "paperclip/agents/04-growth-sponsors.md",
+      "schedule": "30 6 * * *",
+      "tools": ["mcp:slopletter", "shell:readonly"],
+      "deliverable": "1 daily LinkedIn FR post + 1 X thread derived from the Lead Feature, plus weekly top-10 YC/breakout sponsor prospects for /fr/sponsor."
+    }
+  ],
+  "rituals": [
+    {
+      "name": "Morning Editorial Conference",
+      "cron": "0 5 * * *",
+      "timezone": "Europe/Paris",
+      "flow": ["osint-scout -> ticket", "tester-challenger -> audit & sandbox test", "editor-writer -> draft & optional human veto -> publish by 05:45"]
+    },
+    {
+      "name": "30-Day Follow-Up Audit (J+30)",
+      "cron": "0 10 * * 1",
+      "timezone": "Europe/Paris",
+      "flow": ["tester-challenger inspects stories published 30 days ago (stars, commits, open issues, survival) -> editor-writer writes 'What happened 30 days later?' brief"]
+    },
+    {
+      "name": "Weekly Sponsor Pipeline",
+      "cron": "0 9 * * 2",
+      "timezone": "Europe/Paris",
+      "flow": ["growth-sponsors compiles 10 active AI/YC startups matching Slop Letter's readership with tailored outreach angles"]
+    }
+  ]
+}
