@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% macro card(r) %}
-<a class="story" href="{{base}}/stories/{{r.slug}}"><img src="{{base}}/cards/{{r.slug}}.svg" class="art" alt=""><span class="tag">{{r.category}} · {{r.level_label}}{% if r.meta %} · {{r.meta.verdict_label}}{% endif %}</span><h3>{{r.title}}</h3></a>
+<a class="story" href="{{base}}/stories/{{r.slug}}"><img src="{{base}}/cards/{{r.slug}}.svg" class="art" alt=""><span class="tag">{{r.category}}{% if r.meta %} · {{r.meta.verdict_label}}{% endif %}</span><h3>{{r.title}}</h3></a>
 {% endmacro %}
 {% macro sponsor_box(s) %}
 {% if s %}<aside class="sponsor-slot"><span class="tag">{{t('Partenaire','Partner')}} · {{s.name}}</span><h3>{{s.tagline}}</h3><p>{{s.body}}</p><a class="link" rel="noopener noreferrer sponsored" target="_blank" href="/r/{{s.id}}?c=web">{{s.cta}} ↗</a></aside>{% endif %}
@@ -18,13 +18,20 @@
 {% endif %}
 {% endmacro %}
 {% macro article(r) %}
-{{verdict_bar(r)}}
-<p class="lead">{{r.summary}}</p>
-{{r.body|format_body}}
-<aside><b>{{t('Le test à faire (5 min)','What to test (5 min)')}}</b><p>{{r.test}}</p></aside>
-<div class="sources-list">
-{% if r.meta and r.meta.sources %}{% for label, link in r.meta.sources %}<a class="source" rel="noopener noreferrer" target="_blank" href="{{link}}">{{label}} ↗</a>{% endfor %}{% else %}<a class="source" rel="noopener noreferrer" target="_blank" href="{{r.url}}">{{t('Voir','Explore')}} {{r.project}} ↗</a>{% endif %}
-<a class="source" href="{{base}}/compare?a={{r.project|urlencode}}&b=ollama">{{t('Comparer sur le banc','Compare on bench')}} →</a>
+<div class="editorial-split">
+  <div class="editorial-aside">
+    <img class="art" src="{{base}}/cards/{{r.slug}}.svg" alt="">
+    {{verdict_bar(r)}}
+    <div class="sources-list">
+      {% if r.meta and r.meta.sources %}{% for label, link in r.meta.sources %}<a class="source" rel="noopener noreferrer" target="_blank" href="{{link}}">{{label}} ↗</a>{% endfor %}{% else %}<a class="source" rel="noopener noreferrer" target="_blank" href="{{r.url}}">{{t('Voir','Explore')}} {{r.project}} ↗</a>{% endif %}
+      <a class="source" href="{{base}}/compare?a={{r.project|urlencode}}&b=ollama">{{t('Comparer','Compare')}} →</a>
+    </div>
+  </div>
+  <div class="editorial-body">
+    <p class="lead">{{r.summary}}</p>
+    {{r.body|format_body}}
+    <aside><b>{{t('Le test à faire (5 min)','What to test (5 min)')}}</b><p>{{r.test}}</p></aside>
+  </div>
 </div>
 {% endmacro %}
 {% block content %}
@@ -32,9 +39,9 @@
 <section class="hero" id="newsletter">
 <div class="copy">
 <h1>{{t('Le banc d’essai IA.','The daily AI lab.')}}<br><em>{{t('Sans le blabla.','Skip the slop.')}}</em></h1>
-<p>{{t('Par Sébastien — chaque matin à 6h, les repos en percée, startups YC et outils IA confrontés aux preuves terrain. En 5 minutes, dans votre boîte mail ou via MCP.','By Sébastien — every morning at 6 AM, breakout repos, YC startups, and AI tools cross-checked against real evidence. Five minutes in your inbox or via MCP.')}} <b>{{t('C’est gratuit.','It’s free.')}}</b></p>
+<p>{{t('Chaque matin à 6h, les meilleurs outils IA et startups YC passés au crible en 5 minutes.','Every morning at 6 AM, the best AI tools and YC startups cross-checked in 5 minutes.')}} <b>{{t('C’est gratuit.','It’s free.')}}</b></p>
 {{signup()}}
-<a class="link" href="{{base}}/issues/{{issue.id}}">{{t('Lire la dernière édition','Read the latest issue')}}</a> · <a class="link" href="{{base}}/agents">{{t('Brancher en MCP','Connect via MCP')}}</a>
+<a class="link" href="{{base}}/issues/{{issue.id}}">{{t('Lire la dernière édition','Read the latest issue')}}</a>
 </div>
 <a class="preview" href="{{base}}/issues/{{issue.id}}" aria-label="{{issue[g.lang]}}"><span class="phone">
 <span class="status">9:41<i></i>••• ▰</span>
@@ -42,22 +49,10 @@
 <img class="art" alt="" src="{{base}}/cards/{{selected[0].slug}}.svg"><strong>{{selected[0].title}}</strong><small>{{selected[0].summary}}</small>
 </span></a>
 </section>
-<section class="brief-strip">
-<div class="brief-head"><b>{{t('L’essentiel de 6h00 en 30 secondes','The 6 AM briefing in 30 seconds')}}</b><span>{{issue.published|issue_date}} · {{t('N°','Issue')}} {{'%02d'|format(issue.id)}}</span></div>
-<ul>{% for r in selected[:4] %}<li><a href="{{base}}/stories/{{r.slug}}"><b>{{r.project}}</b> — {{r.summary}}</a>{% if r.meta %} <span class="verdict-pill verdict-{{r.meta.verdict_code}}">{{r.meta.verdict_label}}</span>{% endif %}</li>{% endfor %}</ul>
-</section>
 <div class="row"><h2>{{t('À la une','Top stories')}}</h2><a href="{{base}}/issues/{{issue.id}}">{{t('L’édition complète','Full issue')}} ↗</a></div>
 <section class="grid">{% for r in selected[:3] %}{{card(r)}}{% endfor %}</section>
-{{sponsor_box(sponsor)}}
-{% if radar_preview and (radar_preview.leads or radar_preview.startups) %}
-<div class="row"><h2>{{t('En direct sur le Radar','Live on the Radar')}}</h2><a href="{{base}}/radar">{{t('Ouvrir le Radar complet','Open full Radar')}} ↗</a></div>
-<section class="radar-preview">
-<div><h3>{{t('Signaux GitHub & OSINT','GitHub & OSINT signals')}}</h3>{% for l in radar_preview.leads %}<p><a rel="noopener noreferrer" target="_blank" href="{{l.topic}}"><b>{{l.title}}</b></a>{% if l.stars %} · {{'{:,}'.format(l.stars).replace(',', ' ' if not en else ',')}} ★{% endif %}<br><small>{{l.confrontation_note}}</small></p>{% endfor %}</div>
-<div><h3>{{t('Startups YC & Launch HN','YC & Launch HN startups')}}</h3>{% for st in radar_preview.startups %}<p><a rel="noopener noreferrer" target="_blank" href="{{st.url}}"><b>{{st.name}}</b></a>{% if st.batch %} ({{st.batch}}){% endif %}{% if st.one_liner %}<br><small>{{st.one_liner}}</small>{% endif %}</p>{% endfor %}</div>
-</section>
-{% endif %}
 <div class="row"><h2>{{t('À explorer','More to explore')}}</h2><a href="{{base}}/articles">{{t('Tous les articles','All stories')}} ↗</a></div>
-{% for r in (rows.values()|rejectattr('slug','in',issue.slugs.split(','))|list)[:5] %}<a class="line" href="{{base}}/stories/{{r.slug}}"><span>{{r.category}} · {{r.level_label}}</span><div><h3>{{r.title}}</h3><p>{{r.summary}}</p></div><b>↗</b></a>{% endfor %}
+{% for r in (rows.values()|rejectattr('slug','in',issue.slugs.split(','))|list)[:4] %}<a class="line" href="{{base}}/stories/{{r.slug}}"><span>{{r.category}}</span><div><h3>{{r.title}}</h3><p>{{r.summary}}</p></div><b>↗</b></a>{% endfor %}
 {% elif page=='articles' %}
 <div class="row"><h1>Articles</h1></div>
 <form class="filter"><input aria-label="{{t('Rechercher','Search')}}" name="q" placeholder="{{t('Rechercher un outil…','Find a tool…')}}" value="{{q}}"><select name="category" aria-label="Category"><option value="">{{t('Toutes catégories','All categories')}}</option>{% for k,v in cats.items() %}<option value="{{k}}" {{'selected' if category==k}}>{{v[en]}}</option>{% endfor %}</select><select name="level" aria-label="{{t('Niveau','Level')}}"><option value="">{{t('Tous niveaux','All levels')}}</option>{% for k,v in levels.items() %}<option value="{{k}}" {{'selected' if level==k}}>{{v[en]}}</option>{% endfor %}</select><button>{{t('Filtrer','Filter')}}</button></form>
@@ -68,16 +63,15 @@
 {% else %}
 <article>
 {% if page=='story' %}
-<a href="{{base}}/articles">{{story.category}}</a> / {{story.level_label}} / {{story.published|issue_date}}
-<h1>{{story.title}}</h1><img class="art" src="{{base}}/cards/{{story.slug}}.svg" alt="">{{article(story)}}
+<a href="{{base}}/articles">{{story.category}}</a> / {{story.published|issue_date}}
+<h1>{{story.title}}</h1>{{article(story)}}
 {% if editor %}<p><a href="/desk?edit={{story.slug}}#write">Edit</a></p>{% endif %}
 {% if related %}<div class="row"><h2>{{t('À lire aussi','Related stories')}}</h2><a href="{{base}}/start">{{t('Guide par niveau','Start guide')}} ↗</a></div><section class="grid">{% for r in related %}{{card(r)}}{% endfor %}</section>{% endif %}
 {% elif page=='issue' %}
 <a href="{{base}}/archives">Archives</a> / {{issue.published|issue_date}}
 <h1>{{issue[g.lang]}}</h1>
-<p>{{t('Notre sélection du matin. Nous confrontons les sources OSINT et distinguons les promesses des essais à mener.','Our morning briefing. We cross-check OSINT sources and separate vendor claims from what to test.')}}</p>
-{{sponsor_box(sponsor)}}
-{% for r in selected %}<section><h2><a href="{{base}}/stories/{{r.slug}}">{{r.title}}</a></h2>{{article(r)}}</section>{% endfor %}
+<p class="lead">{{t('L’édition du matin en 5 minutes — sources vérifiées, verdicts francs.','The morning briefing in 5 minutes — verified sources, honest verdicts.')}}</p>
+{% for r in selected %}<section class="issue-item"><h2><a href="{{base}}/stories/{{r.slug}}">{{r.title}}</a></h2>{{article(r)}}</section>{% endfor %}
 {% elif page=='agents' %}
 <h1>Slop Letter <em>via MCP</em></h1>
 <p>{{t('Demandez à votre agent de résumer l’édition de 6 h, de comparer deux outils ou de retrouver les sources d’un article. Le serveur est en lecture seule.', 'Ask your agent to summarize the 6 AM issue, compare two tools or find the sources behind a story. The server is read-only.')}}</p>
