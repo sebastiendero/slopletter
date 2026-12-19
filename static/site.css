@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 :root{--ink:#092c3c;--paper:#f6f1e4;--blue:#1749cf;--rule:#d4dad9;--page:var(--background,#fff);--text:var(--foreground,#092c3c)}
 body{margin:0;font:15px/1.45 "Helvetica Neue",Arial,sans-serif;color:var(--text)}
-main{overflow-wrap:anywhere;max-width:1120px;margin:auto}
+main{overflow-wrap:anywhere;width:100%;max-width:none;margin:0}
 header,nav,.row,form,.brand,.status{display:flex;align-items:center}
 header,.row,.status{justify-content:space-between}
 header{height:74px}
@@ -13,20 +13,20 @@ button{border:none;background:none;cursor:pointer;padding:0}
 button:hover,a:hover{text-decoration:underline;text-underline-offset:4px}
 :focus-visible{outline:3px solid #4892ff;outline-offset:3px}
 nav{gap:clamp(16px,3vw,34px);font-weight:600;font-size:14px}
-.hero{background:var(--paper);color:var(--ink);border-radius:8px;display:grid;grid-template-columns:58% 42%;overflow:hidden;position:relative}
-.copy{padding:clamp(30px,5.4vw,70px) 0 clamp(30px,5vw,62px) clamp(26px,5vw,64px);z-index:1}
+.hero{background:var(--paper);color:var(--ink);border-radius:10px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.95fr);overflow:hidden;position:relative}
+.copy{padding:clamp(32px,5vw,76px) clamp(16px,2vw,32px) clamp(32px,4.8vw,68px) clamp(26px,4.6vw,72px);z-index:1}
 h1,h2,h3,p{margin:0}
-h1{font-size:clamp(39px,6.45vw,76px);line-height:.98;font-weight:800;letter-spacing:-.068em}
+h1{font-size:clamp(39px,5.8vw,86px);line-height:.98;font-weight:800;letter-spacing:-.068em}
 h1 em{font-family:Georgia,serif;font-weight:normal;color:var(--blue);letter-spacing:-.065em;font-size:1.06em}
-.copy p{font-size:clamp(16px,2.1vw,22px);max-width:25em;line-height:1.34;margin:1.2em 0 1.65em;letter-spacing:-.025em}
-form{background:white;border:1px solid #c6c5bb;padding:4px;border-radius:8px;max-width:470px}
+.copy p{font-size:clamp(16px,1.8vw,23px);max-width:32em;line-height:1.36;margin:1.2em 0 1.65em;letter-spacing:-.025em}
+form{background:white;border:1px solid #c6c5bb;padding:4px;border-radius:8px;max-width:540px}
 input{min-width:0;flex:1;background:transparent;border:none;padding:0 10px;font-size:15px}
 form button,.solid{background:var(--ink);color:white;padding:13px 18px;font-size:14px;font-weight:bold;border-radius:5px}
 form button:hover,.solid:hover{background:var(--blue);text-decoration:none}
 .link{font-size:14px;text-decoration:underline;text-underline-offset:4px;margin-top:18px;font-weight:600}
 .preview{position:relative;display:block;width:100%;text-align:left;cursor:pointer}
 .preview:hover{text-decoration:none}
-.phone{font-size:clamp(11px,1.58vw,18px);background:white;position:absolute;top:12%;left:12%;width:19em;border:.53em solid #10191e;border-radius:2.8em;padding:.6em 1.05em 5em;box-shadow:0 0 0 2px #a4a8a6,0 0 0 3px #343a40,1.1em 1em 1.7em #563b162c;transform:rotate(8deg);transition:transform .35s}
+.phone{font-size:clamp(11px,1.35vw,19px);background:white;position:absolute;top:11%;left:10%;width:19em;border:.53em solid #10191e;border-radius:2.8em;padding:.6em 1.05em 5em;box-shadow:0 0 0 2px #a4a8a6,0 0 0 3px #343a40,1.1em 1em 1.7em #563b162c;transform:rotate(8deg);transition:transform .35s}
 .preview:hover .phone{transform:translateY(-5px) rotate(5deg)}
 .status{font-size:.77em;font-weight:700;padding:0 .7em 1.3em}
 .status i{width:7.3em;height:1.9em;background:#10191e;border-radius:20px}
@@ -63,7 +63,7 @@ form button{padding:12px}input{font-size:16px;padding:0 6px}.preview{height:235p
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .language{display:flex;align-items:center;gap:5px;font-size:12px}
 @media(max-width:350px){header .brand{font-size:20px}nav{gap:7px}}
-body{padding:0 clamp(16px,4vw,60px);color:var(--ink);background:white}
+body{padding:0 clamp(16px,2.8vw,44px);color:var(--ink);background:white}
 a{color:inherit;text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:4px}
 .brand:hover,.preview:hover,.story:hover{text-decoration:none}
@@ -82,7 +82,9 @@ nav .outline{border:1px solid;padding:9px 16px;border-radius:6px}
 .line:hover{text-decoration:none;color:var(--blue)}
 .line p{margin-top:5px;color:#425763}
 .line span{font-weight:bold;font-size:14px}
-article{max-width:680px;margin:50px auto;overflow-wrap:anywhere}
+article{width:100%;max-width:none;margin:clamp(28px,4vw,52px) 0;overflow-wrap:anywhere}
+article>.art{max-width:980px}
+article>p,article>ul,article>section>p,article>section>ul,article>section>aside,article>aside:not(.sponsor-slot){max-width:78ch}
 article h1,.row h1{font-size:clamp(38px,5vw,62px);margin:24px 0;letter-spacing:-.05em}
 article p,article ul{margin:1em 0;font:20px/1.55 Georgia,serif}
 article a,.source{color:var(--blue);font-weight:600}

@@ -1,6 +1,6 @@
 # Slop Letter editorial design
 
-Use a 1120 px page and a 680 px reading column. Set navigation, headlines and controls in Helvetica Neue or Arial. Reserve Georgia for reading, the morning brief title and italic headline emphasis. Use ink `#092c3c` on white, warm paper `#f6f1e4` for invitations, blue `#1749cf` for actions and hairlines `#d4dad9` between entries.
+Use a full-width page shell with responsive viewport gutters (`clamp(16px, 2.8vw, 44px)`) and keep long-form body paragraphs to a comfortable `78ch` measure while hero cards, grids, verdict bars, tables and footers span the full width. Set navigation, headlines and controls in Helvetica Neue or Arial. Reserve Georgia for reading, the morning brief title and italic headline emphasis. Use ink `#092c3c` on white, warm paper `#f6f1e4` for invitations, blue `#1749cf` for actions and hairlines `#d4dad9` between entries.
 
 ## Header
 
@@ -8,7 +8,7 @@ Keep the wordmark left. Articles, Radar, Guide and MCP precede search, FR/EN and
 
 ## Hero and signup
 
-Pair the morning promise with a tilted preview of the latest issue. Below 621 px, place the preview beneath the copy. Use the same signup everywhere. The email field shrinks beside a solid submit button in a white row up to 470 px wide. Keep the compact level selector on its own labeled line.
+Pair the morning promise with a tilted preview of the latest issue. Below 621 px, place the preview beneath the copy. Use the same signup everywhere. The email field shrinks beside a solid submit button in a white row up to 540 px wide. Keep the compact level selector on its own labeled line.
 
 ## 30-second brief
 
