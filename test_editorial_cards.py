@@ -4,7 +4,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from editorial_cards import extract_story_card_meta, render_story_svg
+from editorial_cards import extract_story_card_meta, render_editorial_art, render_story_svg
 
 
 URL = "https://github.com/Team/Example/"
@@ -118,6 +118,15 @@ class CardTests(unittest.TestCase):
         ET.fromstring(svg)
         for field in ("License MIT", "0 stars", "1 min read", "Agents · Builder"):
             self.assertIn(field, svg)
+
+    def test_text_free_editorial_art(self):
+        for section in ("voice", "agents", "models", "apps"):
+            story = dict(STORY, slug=f"demo-{section}", section=section, title="Never Repeat This")
+            svg = render_editorial_art(story)
+            root = ET.fromstring(svg)
+            self.assertEqual(root.get("viewBox"), "0 0 1200 675")
+            self.assertNotIn("<text", svg)
+            self.assertNotIn("Never Repeat This", svg)
 
 
 if __name__ == "__main__":

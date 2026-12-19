@@ -327,6 +327,18 @@ def create(path=DATABASE, editor=False):
         res.headers["Cache-Control"] = "public, max-age=3600"
         return res
 
+    @app.get("/<any(fr,en):lang>/art/<slug>.svg")
+    def story_art_svg(lang, slug):
+        rows = stories(g.db, lang)
+        item = rows.get(slug)
+        if not item:
+            abort(404)
+        meta = editorial_cards.extract_story_card_meta(item, scout_db_path(), lang)
+        svg = editorial_cards.render_editorial_art(item, meta, lang)
+        res = Response(svg, mimetype="image/svg+xml")
+        res.headers["Cache-Control"] = "public, max-age=3600"
+        return res
+
     @app.get("/<any(fr,en):lang>/")
     @app.get("/<any(fr,en):lang>/<any(articles,archives,privacy,about,agents,sponsor,'feed.xml'):page>")
     @app.get("/<lang>/issues/<int:number>")

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% macro card(r) %}
-<a class="story" href="{{base}}/stories/{{r.slug}}"><img src="{{base}}/cards/{{r.slug}}.svg" class="art" alt=""><span class="tag">{{r.category}}{% if r.meta %} · {{r.meta.verdict_label}}{% endif %}</span><h3>{{r.title}}</h3></a>
+<a class="story" href="{{base}}/stories/{{r.slug}}"><img src="{{base}}/art/{{r.slug}}.svg" class="art" alt=""><span class="tag">{{r.category}}{% if r.meta %} · {{r.meta.verdict_label}}{% endif %}</span><h3>{{r.title}}</h3></a>
 {% endmacro %}
 {% macro sponsor_box(s) %}
 {% if s %}<aside class="sponsor-slot"><span class="tag">{{t('Partenaire','Partner')}} · {{s.name}}</span><h3>{{s.tagline}}</h3><p>{{s.body}}</p><a class="link" rel="noopener noreferrer sponsored" target="_blank" href="/r/{{s.id}}?c=web">{{s.cta}} ↗</a></aside>{% endif %}
@@ -20,7 +20,7 @@
 {% macro article(r) %}
 <div class="editorial-split">
   <div class="editorial-aside">
-    <img class="art" src="{{base}}/cards/{{r.slug}}.svg" alt="">
+    <img class="art" src="{{base}}/art/{{r.slug}}.svg" alt="">
     {{verdict_bar(r)}}
     <div class="sources-list">
       {% if r.meta and r.meta.sources %}{% for label, link in r.meta.sources %}<a class="source" rel="noopener noreferrer" target="_blank" href="{{link}}">{{label}} ↗</a>{% endfor %}{% else %}<a class="source" rel="noopener noreferrer" target="_blank" href="{{r.url}}">{{t('Voir','Explore')}} {{r.project}} ↗</a>{% endif %}
@@ -36,23 +36,44 @@
 {% endmacro %}
 {% block content %}
 {% if page=='home' %}
+{% set lead = selected[0] %}
+{% set rest_issue = selected[1:4] %}
+{% set shown_slugs = [lead.slug] + (rest_issue|map(attribute='slug')|list) %}
+{% set secondary = rest_issue + (rows.values()|rejectattr('slug','in',shown_slugs)|list) %}
+{% set grid_items = secondary[:3] %}
+{% set all_shown = [lead.slug] + (grid_items|map(attribute='slug')|list) %}
 <section class="hero" id="newsletter">
 <div class="copy">
 <h1>{{t('Le banc d’essai IA.','The daily AI lab.')}}<br><em>{{t('Sans le blabla.','Skip the slop.')}}</em></h1>
-<p>{{t('Chaque matin à 6h, les meilleurs outils IA et startups YC passés au crible en 5 minutes.','Every morning at 6 AM, the best AI tools and YC startups cross-checked in 5 minutes.')}} <b>{{t('C’est gratuit.','It’s free.')}}</b></p>
+<p>{{t('Chaque matin à 6 h, les outils IA et startups YC passés au crible en 5 minutes.','Every morning at 6 AM, AI tools and YC startups cross-checked in 5 minutes.')}} <b>{{t('Gratuit.','Free.')}}</b></p>
 {{signup()}}
-<a class="link" href="{{base}}/issues/{{issue.id}}">{{t('Lire la dernière édition','Read the latest issue')}}</a>
+<a class="link" href="{{base}}/archives">{{t('Parcourir les archives','Browse archives')}}</a>
 </div>
 <a class="preview" href="{{base}}/issues/{{issue.id}}" aria-label="{{issue[g.lang]}}"><span class="phone">
 <span class="status">9:41<i></i>••• ▰</span>
-<span class="brand">{% include 'logo.html' %}</span><span class="date">{{issue.published|issue_date}} &nbsp; / &nbsp; {{t('N°','Issue')}} {{'%02d'|format(issue.id)}}</span>
-<img class="art" alt="" src="{{base}}/cards/{{selected[0].slug}}.svg"><strong>{{selected[0].title}}</strong><small>{{selected[0].summary}}</small>
+<span class="phone-banner">{% include 'logo.html' %}</span>
+<span class="phone-body">
+<span class="date">{{issue.published|issue_date}} · {{t('N°','Issue')}} {{'%02d'|format(issue.id)}}</span>
+<span class="greeting">{{t('Bonjour,','Good morning,')}}</span>
+<strong>{{lead.title}}</strong>
+<small>{{lead.summary}}</small>
+{% if lead.meta %}<span class="verdict-pill verdict-{{lead.meta.verdict_code}}">{{lead.meta.verdict_label}}</span>{% endif %}
+</span>
 </span></a>
 </section>
+<a class="featured-lead" href="{{base}}/stories/{{lead.slug}}">
+  <div class="featured-media"><img src="{{base}}/art/{{lead.slug}}.svg" class="art-lead" alt=""></div>
+  <div class="featured-copy">
+    <span class="tag">{{lead.category}}{% if lead.meta %} · {{lead.meta.verdict_label}}{% endif %}</span>
+    <h2>{{lead.title}}</h2>
+    <p>{{lead.summary}}</p>
+    <span class="featured-cta">{{t('Lire l’analyse','Read the review')}} →</span>
+  </div>
+</a>
 <div class="row"><h2>{{t('À la une','Top stories')}}</h2><a href="{{base}}/issues/{{issue.id}}">{{t('L’édition complète','Full issue')}} ↗</a></div>
-<section class="grid">{% for r in selected[:3] %}{{card(r)}}{% endfor %}</section>
+<section class="grid">{% for r in grid_items %}{{card(r)}}{% endfor %}</section>
 <div class="row"><h2>{{t('À explorer','More to explore')}}</h2><a href="{{base}}/articles">{{t('Tous les articles','All stories')}} ↗</a></div>
-{% for r in (rows.values()|rejectattr('slug','in',issue.slugs.split(','))|list)[:4] %}<a class="line" href="{{base}}/stories/{{r.slug}}"><span>{{r.category}}</span><div><h3>{{r.title}}</h3><p>{{r.summary}}</p></div><b>↗</b></a>{% endfor %}
+{% for r in (rows.values()|rejectattr('slug','in',all_shown)|list)[:4] %}<a class="line" href="{{base}}/stories/{{r.slug}}"><span>{{r.category}}</span><div><h3>{{r.title}}</h3><p>{{r.summary}}</p></div><b>↗</b></a>{% endfor %}
 {% elif page=='articles' %}
 <div class="row"><h1>Articles</h1></div>
 <form class="filter"><input aria-label="{{t('Rechercher','Search')}}" name="q" placeholder="{{t('Rechercher un outil…','Find a tool…')}}" value="{{q}}"><select name="category" aria-label="Category"><option value="">{{t('Toutes catégories','All categories')}}</option>{% for k,v in cats.items() %}<option value="{{k}}" {{'selected' if category==k}}>{{v[en]}}</option>{% endfor %}</select><select name="level" aria-label="{{t('Niveau','Level')}}"><option value="">{{t('Tous niveaux','All levels')}}</option>{% for k,v in levels.items() %}<option value="{{k}}" {{'selected' if level==k}}>{{v[en]}}</option>{% endfor %}</select><button>{{t('Filtrer','Filter')}}</button></form>
@@ -61,7 +82,7 @@
 <div class="row"><h1>Archives</h1></div>
 {% for x in issues %}<a class="line" href="{{base}}/issues/{{x.id}}"><span>{{t('N°','Issue')}} {{'%02d'|format(x.id)}}</span><div><h3>{{x[g.lang]}}</h3><p>{{x.published|issue_date}}</p></div><b>↗</b></a>{% endfor %}
 {% else %}
-<article>
+<article class="{{'narrow-doc' if page in ['agents','about','privacy','sponsor'] else ''}}">
 {% if page=='story' %}
 <a href="{{base}}/articles">{{story.category}}</a> / {{story.published|issue_date}}
 <h1>{{story.title}}</h1>{{article(story)}}

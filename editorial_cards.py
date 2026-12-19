@@ -205,3 +205,126 @@ def render_story_svg(story, meta, lang="fr"):
     <text x="191" y="556" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">{_escape(verdict)}</text>
     <text x="1136" y="556" text-anchor="end" font-size="23">{_escape("   ·   ".join(facts))}</text>
     </svg>'''
+
+
+_ART_THEMES = {
+    "voice": [
+        ("#071c28", "#0e3c56", "#4da3ff", "#f6f1e4", "#1749cf"),
+        ("#0b1830", "#173466", "#7cc4fa", "#f6f1e4", "#2563eb"),
+    ],
+    "agents": [
+        ("#0c1c38", "#1a3c78", "#60a5fa", "#f6f1e4", "#e6b85c"),
+        ("#132030", "#22465c", "#5eead4", "#f6f1e4", "#3b82f6"),
+    ],
+    "models": [
+        ("#092424", "#134e4a", "#5eead4", "#f6f1e4", "#e6b85c"),
+        ("#181c36", "#2f3569", "#a5b4fc", "#f6f1e4", "#38bdf8"),
+    ],
+    "apps": [
+        ("#171b26", "#2a3347", "#f59e0b", "#f6f1e4", "#60a5fa"),
+        ("#221922", "#472c3f", "#fb923c", "#f6f1e4", "#f472b6"),
+    ],
+}
+
+
+def render_editorial_art(story, meta=None, lang="fr"):
+    """Text-free high-contrast editorial artwork (16:9) for web cards and featured leads."""
+    section = story.get("section") if story.get("section") in _ART_THEMES else "agents"
+    seed = hashlib.sha256((story.get("slug") or story.get("url") or "slop").encode()).digest()
+    bg0, bg1, accent, cream, secondary = _ART_THEMES[section][seed[0] % len(_ART_THEMES[section])]
+    gid = f"g{seed[0]:02x}{seed[1]:02x}"
+    shapes = []
+
+    if section == "voice":
+        cx, cy = 260 + (seed[2] % 180), 340
+        for r in (90, 155, 225, 305):
+            shapes.append(
+                f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{accent}" '
+                f'stroke-width="2" opacity="{0.42 - r / 950:.2f}"/>'
+            )
+        shapes.append(f'<circle cx="{cx}" cy="{cy}" r="34" fill="{cream}" opacity="0.92"/>')
+        shapes.append(f'<circle cx="{cx}" cy="{cy}" r="14" fill="{secondary}"/>')
+        for i in range(22):
+            bx = 520 + i * 28
+            bh = 44 + ((seed[i % 16] * (i + 3) + 37) % 240)
+            by = 338 - bh // 2
+            col = cream if i in (6, 7, 13, 14) else accent
+            op = "0.92" if col == cream else f"{0.45 + (i % 4) * 0.14:.2f}"
+            shapes.append(f'<rect x="{bx}" y="{by}" width="13" height="{bh}" rx="6.5" fill="{col}" opacity="{op}"/>')
+    elif section == "agents":
+        nodes = []
+        for i in range(8):
+            nx = 150 + i * 130 + (seed[i] % 45 - 22)
+            ny = 165 + ((seed[i + 8] * 3) % 340)
+            nodes.append((nx, ny))
+        for i in range(len(nodes) - 1):
+            x1, y1 = nodes[i]
+            x2, y2 = nodes[i + 1]
+            shapes.append(
+                f'<path d="M{x1} {y1} C{(x1+x2)//2} {y1} {(x1+x2)//2} {y2} {x2} {y2}" '
+                f'fill="none" stroke="{accent}" stroke-width="3.5" opacity="0.55"/>'
+            )
+        for i in range(0, len(nodes) - 2, 2):
+            x1, y1 = nodes[i]
+            x2, y2 = nodes[i + 2]
+            shapes.append(
+                f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{cream}" '
+                f'stroke-width="1.5" stroke-dasharray="6 8" opacity="0.35"/>'
+            )
+        for idx, (nx, ny) in enumerate(nodes):
+            r = 26 if idx in (2, 5) else 15
+            fill = cream if idx in (2, 5) else (secondary if idx == 4 else accent)
+            shapes.append(f'<circle cx="{nx}" cy="{ny}" r="{r + 12}" fill="{fill}" opacity="0.14"/>')
+            shapes.append(f'<circle cx="{nx}" cy="{ny}" r="{r}" fill="{fill}" opacity="0.92"/>')
+    elif section == "models":
+        for layer in range(6):
+            ox = 170 + layer * 135
+            oy = 110 + ((seed[layer] % 5) * 28)
+            h = 330 - layer * 18
+            op = 0.16 + layer * 0.11
+            fill = cream if layer == 4 else (secondary if layer == 2 else accent)
+            shapes.append(
+                f'<polygon points="{ox},{oy+55} {ox+185},{oy} {ox+185},{oy+h} {ox},{oy+h+55}" '
+                f'fill="{fill}" opacity="{op:.2f}"/>'
+            )
+        for k in range(10):
+            y = 140 + k * 42
+            d = f"M80 {y} Q{420 + seed[1]%120} {y - 90 + (k%3)*35} 1120 {y - 20}"
+            shapes.append(f'<path d="{d}" fill="none" stroke="{cream}" stroke-width="1.6" opacity="0.22"/>')
+    else:
+        for idx in range(3):
+            x = 130 + idx * 240 + (seed[idx] % 35)
+            y = 120 + idx * 55
+            w, h = 410, 270
+            fill = cream if idx == 2 else bg1
+            stroke = cream if idx < 2 else secondary
+            shapes.append(
+                f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="18" '
+                f'fill="{fill}" fill-opacity="{0.94 if idx == 2 else 0.72}" '
+                f'stroke="{stroke}" stroke-opacity="0.35" stroke-width="2"/>'
+            )
+            shapes.append(
+                f'<circle cx="{x + 28}" cy="{y + 26}" r="6" fill="{accent}" opacity="0.85"/>'
+                f'<circle cx="{x + 48}" cy="{y + 26}" r="6" fill="{secondary}" opacity="0.65"/>'
+                f'<rect x="{x + 28}" y="{y + 62}" width="{w - 90}" height="18" rx="9" fill="{accent if idx < 2 else bg0}" opacity="0.28"/>'
+                f'<rect x="{x + 28}" y="{y + 98}" width="{w - 150}" height="12" rx="6" fill="{cream if idx < 2 else bg0}" opacity="0.2"/>'
+                f'<rect x="{x + 28}" y="{y + 132}" width="{w - 56}" height="96" rx="12" fill="{secondary if idx == 1 else accent}" opacity="0.22"/>'
+            )
+
+    title = _escape(story.get("project") or story.get("title") or "Slop Letter")
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+    <title>{title}</title>
+    <defs>
+      <linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="{bg0}"/>
+        <stop offset="100%" stop-color="{bg1}"/>
+      </linearGradient>
+      <pattern id="g{gid}" width="40" height="40" patternUnits="userSpaceOnUse">
+        <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.06"/>
+      </pattern>
+    </defs>
+    <rect width="1200" height="675" fill="url(#{gid})"/>
+    <rect width="1200" height="675" fill="url(#g{gid})"/>
+    <circle cx="{960 - seed[3] % 180}" cy="{110 + seed[4] % 140}" r="260" fill="{accent}" opacity="0.12"/>
+    {"".join(shapes)}
+    </svg>'''

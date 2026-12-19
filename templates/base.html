@@ -26,16 +26,24 @@
 </form>
 {% endmacro %}
 <main>
-<header><a href="{{base}}/" class="brand">{% include 'logo.html' %}</a>
-<nav>
-{% if editor %}<a href="/desk">Desk</a>{% endif %}
-<a class="wide" href="{{base}}/articles">Articles</a><a class="wide" href="{{base}}/radar">Radar</a><a class="wide" href="{{base}}/start">Guide</a>
-<a class="wide" href="{{base}}/agents">MCP</a>
-<button id="search" aria-label="{{t('Rechercher','Search')}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg></button>
-<span class="language">{% for lang in ['fr','en'] %}<a lang="{{lang}}" href="{{'/desk' if request.path=='/desk' else '/'+lang+'/'+request.path[4:]}}{{('?'+request.query_string.decode()) if request.query_string else ''}}" {% if g.lang==lang %}aria-current="page"{% endif %}>{{lang|upper}}</a>{% if loop.first %}/{% endif %}{% endfor %}</span>
-<a class="outline wide" href="#newsletter">{{t('S’inscrire','Subscribe')}}</a>
-<button id="menu" aria-controls="mobile" aria-expanded="false" aria-label="Menu">☰</button>
-</nav></header>
+<header>
+<div class="header-left">
+  <a href="{{base}}/" class="brand">{% include 'logo.html' %}</a>
+  <nav class="primary-nav">
+    {% if editor %}<a href="/desk">Desk</a>{% endif %}
+    <a class="wide" href="{{base}}/articles">Articles</a>
+    <a class="wide" href="{{base}}/radar">Radar</a>
+    <a class="wide" href="{{base}}/start">Guide</a>
+    <a class="wide" href="{{base}}/agents">MCP</a>
+  </nav>
+</div>
+<div class="header-right">
+  <button id="search" aria-label="{{t('Rechercher','Search')}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg></button>
+  <span class="language">{% for lang in ['fr','en'] %}<a lang="{{lang}}" href="{{'/desk' if request.path=='/desk' else '/'+lang+'/'+request.path[4:]}}{{('?'+request.query_string.decode()) if request.query_string else ''}}" {% if g.lang==lang %}aria-current="page"{% endif %}>{{lang|upper}}</a>{% if loop.first %}/{% endif %}{% endfor %}</span>
+  <a class="outline wide" href="#newsletter">{{t('S’inscrire','Subscribe')}}</a>
+  <button id="menu" aria-controls="mobile" aria-expanded="false" aria-label="Menu">☰</button>
+</div>
+</header>
 <div id="mobile" hidden><a href="{{base}}/articles">Articles</a><a href="{{base}}/radar">Radar</a><a href="{{base}}/start">{{t('Guide IA','Start here')}}</a><a href="{{base}}/compare">{{t('Comparer','Compare')}}</a><a href="{{base}}/archives">Archives</a><a href="{{base}}/agents">MCP / Agents</a><a href="{{base}}/sponsor">{{t('Partenaires','Sponsor')}}</a><a href="{{base}}/about">{{t('À propos','About')}}</a><a href="#newsletter">{{t('S’inscrire','Subscribe')}}</a></div>
 {% block content %}{% endblock %}
 {% if page in ['story','articles','issue','archives','about','agents','sponsor','radar','compare'] %}<aside class="join" id="newsletter"><h2>{{t('On se retrouve demain à 6h ?','See you tomorrow at 6 AM?')}}</h2>{{signup()}}</aside>{% endif %}
