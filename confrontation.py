@@ -10,7 +10,7 @@ import scout
 import signals_repo
 
 DAY = scout.DAY
-COMMUNITY = {"hn", "reddit", "x"}
+COMMUNITY = {"hn", "reddit", "x", "lobsters"}
 CODE = {"github", "hf"}
 LABELS = {
     "github": "GitHub",
@@ -20,10 +20,16 @@ LABELS = {
     "reddit": "Reddit",
     "x": "X",
     "yc": "YC",
+    "web": "Web",
+    "lobsters": "Lobste.rs",
+    "engineer_blogs": "Blogs IA",
+    "ai_labs": "AI Labs",
+    "hf_trending": "HF Trending",
+    "hf_papers": "HF Papers",
 }
 SWITCH = re.compile(
     r"\b(?:switch(?:ing|ed)?|migrat(?:e|ing|ed|ion)|replac(?:e|ing|ed|ement)|"
-    r"alternatives? (?:to|for))\b",
+    r"alternatives? (?:to|for)|ditched|moved away from|runs on \d+\s*gb|better than)\b",
     re.IGNORECASE,
 )
 
@@ -32,7 +38,13 @@ def _family(source):
     source = source.lower().replace("-", "_")
     if source in ("release", "github_emerging"):
         return "github"
-    if source == "huggingface":
+    if source == "monid_x":
+        return "x"
+    if source in ("monid_reddit", "reddit_rss"):
+        return "reddit"
+    if source in ("monid_web", "engineer_blogs", "ai_labs"):
+        return "web"
+    if source in ("huggingface", "hf_trending", "hf_papers"):
         return "hf"
     if source in ("launch_hn", "show_hn", "hn_launch", "hn_show"):
         return "hn"
@@ -98,6 +110,30 @@ def classify_level(lead):
     }
 
 
+LIST_ONLY = re.compile(
+    r"\b(?:curated (?:list|collection)|list of (?:ai )?(?:tools|links|resources)|"
+    r"link aggregator|collection of links|list[- ]only)\b", re.I
+)
+
+
+def _list_only(lead):
+    name = lead.get("topic", "").rstrip("/").split("/")[-1].lower()
+    return name.startswith("awesome-") or bool(LIST_ONLY.search(_text(lead)))
+
+
+def _hidden_gem(lead):
+    age = lead.get("age_days")
+    stars = lead.get("stars") or 0
+    delta = lead.get("delta") or 0
+    return (
+        age is not None and 0 <= age <= 45 and 80 <= stars <= 3000
+        and lead.get("signal") != "Stale"
+        and not _list_only(lead)
+        and (delta >= 25 or delta / max(1, stars - delta) >= 0.20
+             or (lead.get("forks") or 0) / stars >= 0.10)
+    )
+
+
 def detect_compound_signals(leads):
     """Annotate in place. Re-running replaces tags instead of appending duplicates."""
     for lead in leads:
@@ -126,6 +162,10 @@ def detect_compound_signals(leads):
             active or buzz - {"hn"} or ("hn" in buzz and "yc" in families)
         ):
             tags.append("startup_with_traction")
+        if "github" in families and _hidden_gem(lead):
+            tags.append("hidden_gem")
+        if len(families) >= 3:
+            tags.append("cross_world_buzz")
         lead["compound_signals"] = tags
     return leads
 
@@ -242,6 +282,19 @@ def _groups(db, tables, now):
                 group["is_startup"] = True
     for item in extras:
         merge(item)
+    if "community_notes" in tables:
+        columns = {row[1] for row in db.execute("PRAGMA table_info(community_notes)")}
+        if {"topic", "quote"} <= columns:
+            query = "SELECT topic,quote FROM community_notes"
+            params = ()
+            if "at" in columns:
+                query += " WHERE at BETWEEN ? AND ?"
+                params = (now - 7 * DAY, now + 300)
+            for topic, quote in db.execute(query, params):
+                if SWITCH.search(quote or ""):
+                    group = groups.get(key(topic))
+                    if group:
+                        group["switching"] = True
     return groups.values(), count + len(extras)
 
 
@@ -261,8 +314,12 @@ def _score(lead):
         + min(30, (authors or 0) * 5)
         + min(20, lead["commits"] or 0)
         + 15 * bool(lead["release_url"])
-        + min(30, 12 * (len(families) - 1)),
+        + min(30, 12 * (len(families) - 1))
+        + 30 * ("hidden_gem" in lead["compound_signals"])
+        + 16 * ("cross_world_buzz" in lead["compound_signals"]),
     )
+    if "github" in families and _list_only(lead):
+        substance -= 18
     if lead["maturity"] == "established" and (
         lead["release_url"] or lead["signal"] == "Trending"
     ):
@@ -276,8 +333,16 @@ def _score(lead):
     lead.update(hype_score=hype, substance_score=max(0, substance), verdict=verdict)
 
 
+def _platforms(lead):
+    labels = {}
+    for source in lead.get("links", {}):
+        family = _family(source)
+        labels.setdefault(family, LABELS.get(source, LABELS.get(family)))
+    return ", ".join(labels.get(s) or LABELS[s] for s in lead["source_families"])
+
+
 def _note(lead, fr=False):
-    platforms = ", ".join(LABELS[s] for s in lead["source_families"])
+    platforms = _platforms(lead)
     facts = [platforms]
     if lead["stars"] is not None:
         facts.append(f"{lead['stars']:,}★")
@@ -365,8 +430,8 @@ def _scan(db, now):
         classification = classify_level(lead)
         lead["level_reason"] = classification.pop("reason")
         lead.update(classification)
-        _score(lead)
     for lead in detect_compound_signals(leads):
+        _score(lead)
         lead["confrontation_note"] = _note(lead)
     leads.sort(
         key=lambda g: (
@@ -499,7 +564,7 @@ def render_briefing_markdown(briefing, lang="en"):
             url = scout.canonical(lead["topic"])
             name = f"[{title}]({url})" if url else title
             detail = (
-                ", ".join(LABELS[s] for s in lead["source_families"])
+                _platforms(lead)
                 if compact
                 else _note(lead, fr)
             )

@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 
@@ -192,6 +193,13 @@ def enrich_candidate(lead, scout_db=None, fetch_live=True, opener=None) -> dict:
     if slug and fetch_live:
         live = fetch_github_dossier(slug, opener)
         project.update({key: live[key] for key in project})
+    elif fetch_live and not slug and url.startswith("https://") and not project["readme_excerpt"]:
+        try:
+            from monid_osint import fetch_pages_markdown
+            if urlsplit(url).hostname not in ("github.com", "www.github.com"):
+                project["readme_excerpt"] = clean_readme(fetch_pages_markdown([url]).get(url))
+        except Exception:
+            pass  # Optional page evidence must never prevent drafting.
     if not project["description"]:
         project["description"] = lead.get("description") or ""
     name = lead.get("project_name") or (slug.split("/")[1] if slug else lead.get("title"))

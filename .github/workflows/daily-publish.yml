@@ -45,7 +45,24 @@ jobs:
             cp public_data/scout.db data/scout.db
           fi
 
-      - name: Run full OSINT scan (GitHub, YC, HN+comments, Reddit RSS, HF Papers, ArXiv, AI Labs)
+      - name: Set up Monid CLI in GitHub Actions cloud (when MONID_API_KEY is configured)
+        env:
+          MONID_API_KEY: ${{ secrets.MONID_API_KEY }}
+        run: |
+          if [ -n "$MONID_API_KEY" ]; then
+            npm install -g @monid-ai/cli@latest
+            monid keys add -k "$MONID_API_KEY" -l main
+          else
+            echo "MONID_API_KEY not configured; skipping cloud Monid setup."
+          fi
+
+      - name: Run free-only Monid cloud scan (X, X replies, Reddit, TinyFish web — $0.00 guarded)
+        env:
+          TZ: Europe/Paris
+          MONID_API_KEY: ${{ secrets.MONID_API_KEY }}
+        run: python monid_osint.py --db data/scout.db
+
+      - name: Run full OSINT scan (GitHub, YC, HN+comments, HF Trending & Papers, Lobste.rs, AI Engineer Blogs, ArXiv, AI Labs)
         env:
           TZ: Europe/Paris
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -55,6 +72,7 @@ jobs:
         env:
           TZ: Europe/Paris
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MONID_API_KEY: ${{ secrets.MONID_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_MODEL: ${{ secrets.OPENROUTER_MODEL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

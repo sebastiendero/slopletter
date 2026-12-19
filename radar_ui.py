@@ -28,6 +28,8 @@ LABELS = {
     "paper_to_code": ("De la recherche au code", "Paper to code"),
     "switching_chatter": ("Migration évoquée", "Switching discussed"),
     "startup_with_traction": ("Startup en progression", "Startup gaining traction"),
+    "hidden_gem": ("Pépite émergente", "Hidden gem"),
+    "cross_world_buzz": ("Convergence multi-sources", "Cross-world convergence"),
 }
 
 

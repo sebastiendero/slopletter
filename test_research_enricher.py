@@ -143,7 +143,22 @@ More prose."""
             finally:
                 db.close()
 
-    def test_offline_and_non_github(self):
+    @patch("monid_osint.fetch_pages_markdown")
+    def test_page_evidence(self, fetch):
+        url = "https://example.org"
+        fetch.return_value = {url: "<b>MIT</b> " + "x" * 4000}
+        for target in ("http://example.org", "https://github.com/org"):
+            enrich_candidate({"url": target})
+        enrich_candidate({"url": url}, fetch_live=False)
+        fetch.assert_not_called()
+        result = enrich_candidate({"url": url})
+        fetch.assert_called_once_with([url])
+        self.assertEqual(result["readme_excerpt"], "MIT " + "x" * 3496)
+        fetch.side_effect = TimeoutError()
+        self.assertEqual(enrich_candidate({"url": url})["readme_excerpt"], "")
+
+    @patch("monid_osint.fetch_pages_markdown", return_value={})
+    def test_offline_and_non_github(self, fetch):
         opener = Mock()
         for key in ("url", "repo_url", "topic", "links"):
             result = enrich_candidate({key: [URL] if key == "links" else URL},

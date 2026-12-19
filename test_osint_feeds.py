@@ -39,6 +39,18 @@ class FeedTests(unittest.TestCase):
             return io.BytesIO(ATOM)
         if url == "https://huggingface.co/api/daily_papers":
             data = [{"paper": self.paper}, {"paper": {"id": "123", "title": "Theory"}}]
+        elif url == "https://huggingface.co/api/trending?limit=25":
+            data = {"recentlyTrending": [
+                {"repoType": "model", "repoData": {"name": "org/model", "likes": 42,
+                    "downloads": 123, "pipeline_tag": "text-generation",
+                    "createdAt": "2025-01-01T00:00:00Z"}},
+                {"repoType": "dataset", "repoData": {"name": "org/data"}},
+                {"repoType": "space", "repoData": {"name": "org/demo"}},
+            ]}
+        elif url == "https://lobste.rs/t/ai.json":
+            data = [{"title": "Atlas", "url": REPO, "tags": ["ai", "dev"],
+                     "score": 17, "comment_count": 4, "comments_url": "https://lobste.rs/s/a"},
+                    {"title": "Discussion", "comments_url": "https://lobste.rs/s/b"}]
         elif url == "https://hn.algolia.com/api/v1/items/42":
             comment = dict(author="dev", created_at_i=NOW,
                            text="<p>Tested &amp; measured</p><b>" + "x" * 300 + "</b>")
@@ -96,7 +108,8 @@ class FeedTests(unittest.TestCase):
         first = feeds.collect_extended(self.db, NOW)
         self.paper["upvotes"] = 33
         self.assertEqual(feeds.collect_extended(self.db, NOW + 100), first)
-        self.assertEqual(set(first), {"reddit", "hf_papers", "ai_labs", "hn_comments"})
+        self.assertEqual(set(first), {"reddit", "hf_papers", "ai_labs", "hn_comments",
+                                      "hf_trending", "lobsters", "engineer_blogs"})
         self.assertTrue(all(v["count"] and not v["error"] for v in first.values()), first)
         notes = feeds.list_community_notes(self.db, REPO)
         self.assertEqual(len(notes), 3)
@@ -121,3 +134,45 @@ class FeedTests(unittest.TestCase):
         self.assertIn("43", error)
         self.assertEqual(len(rows), 3)
         self.assertEqual(rows[0]["topic"], REPO)
+
+    def test_trending_models_spaces(self):
+        rows, error = feeds.fetch_hf_trending_models_spaces(NOW + 42)
+        self.assertIsNone(error)
+        model, space = rows
+        self.assertEqual(model["url"], "https://huggingface.co/org/model")
+        self.assertEqual(model["published"], NOW)
+        self.assertEqual(model["summary"], "42 likes · 123 downloads · text-generation")
+        self.assertEqual(space["topic"], "https://huggingface.co/spaces/org/demo")
+
+    def test_trending_raw_and_fallback(self):
+        raw = b'[{"id":"org/model"}]'
+        for responses in ([raw], [OSError("down"), raw], [b'{}', raw]):
+            with patch.object(feeds, "_get", side_effect=responses) as get:
+                rows, error = feeds.fetch_hf_trending_models_spaces(NOW, 1)
+                self.assertIsNone(error)
+                self.assertEqual(rows[0]["title"], "org/model")
+                self.assertEqual(get.call_count, len(responses))
+                if len(responses) == 2:
+                    get.assert_called_with("https://huggingface.co/api/models?sort=trendingScore&direction=-1&limit=1")
+
+    def test_lobsters_topics(self):
+        rows, error = feeds.fetch_lobsters_ai(NOW)
+        self.assertIsNone(error)
+        article, discussion = rows
+        self.assertEqual(article["topic"], REPO)
+        self.assertEqual(article["meta"]["comments_url"], "https://lobste.rs/s/a")
+        self.assertEqual(article["summary"], "ai, dev · score 17 · 4 comments")
+        self.assertEqual(discussion["topic"], "https://lobste.rs/s/b")
+
+    def test_blogs_and_collector_isolation(self):
+        rows, error = feeds.fetch_engineer_blogs(NOW, {
+            "offline": "https://bad.example", "atom": "https://atom.example",
+            "rss": "https://rss.example"})
+        self.assertIn("offline", error)
+        self.assertEqual([r["category"] for r in rows], ["atom", "rss"])
+        self.assertTrue(all(r["source"] == "engineer_blogs" for r in rows))
+        with patch.object(feeds, "fetch_lobsters_ai", side_effect=RuntimeError("down")):
+            health = feeds.collect_extended(self.db, NOW)
+        self.assertEqual(health["lobsters"], {"count": 0, "error": "down"})
+        self.assertEqual(health["engineer_blogs"]["count"], 5)
+        self.assertEqual(health["hf_trending"]["count"], 2)

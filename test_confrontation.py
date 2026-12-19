@@ -57,7 +57,7 @@ class ConfrontationTests(unittest.TestCase):
         self.assertEqual(lead["source_families"], ["github", "hn", "reddit"])
         self.assertEqual(lead["verdict"], "high_conviction")
         self.assertEqual(
-            lead["compound_signals"], ["breakout_plus_buzz", "switching_chatter"]
+            lead["compound_signals"], ["breakout_plus_buzz", "switching_chatter", "cross_world_buzz"]
         )
         self.assertIn("HN", lead["confrontation_note"])
         for key in ("hype_score", "substance_score"):
@@ -119,7 +119,7 @@ class ConfrontationTests(unittest.TestCase):
         self.save("hn", HN, "Launch HN: Model", hf)
         (lead,) = confront_leads(self.db, NOW)
         self.assertEqual(
-            lead["compound_signals"], ["paper_to_code", "startup_with_traction"]
+            lead["compound_signals"], ["paper_to_code", "startup_with_traction", "cross_world_buzz"]
         )
         self.assertIsNone(lead["stars"])
         self.assertEqual(lead["level"], "advanced")
@@ -212,3 +212,52 @@ class ConfrontationTests(unittest.TestCase):
         self.assertIsNone(briefing["morning_signal"])
         self.assertEqual(briefing["stats"]["scanned_items"], 0)
         self.assertIn("06:00", render_briefing_markdown(briefing))
+
+    def test_gem_velocity_forks_and_age(self):
+        for name, stars, delta, age in [
+            ("absolute", 3000, 25, 45), ("relative", 120, 20, 10),
+            ("forks", 370, 0, 10), ("old", 370, 30, 46),
+            ("small", 79, 30, 1), ("giant", 150000, 0, 365),
+        ]:
+            url = REPO + "-" + name
+            self.repo(url, stars=stars, age=age)
+            if name != "forks":
+                self.db.execute("UPDATE repo_stats SET forks=0 WHERE topic=?", (url,))
+            self.db.execute("INSERT INTO repo_stats VALUES (?,?,?,?,?)",
+                            (url, NOW - scout.DAY, stars - delta, NOW - age * scout.DAY, 0))
+        leads = confront_leads(self.db, NOW)
+        gems = [g for g in leads if "hidden_gem" in g["compound_signals"]]
+        self.assertEqual({g["title"] for g in gems}, {"atlas-absolute", "atlas-relative", "atlas-forks"})
+        giant = next(g for g in leads if g["title"] == "atlas-giant")
+        self.assertGreater(gems[-1]["substance_score"], giant["substance_score"])
+
+    def test_note_switching_is_topic_specific(self):
+        self.repo()
+        self.db.execute("CREATE TABLE community_notes(topic, quote)")
+        self.db.execute("INSERT INTO community_notes VALUES (?,?)", (REPO + "-other", "ditched"))
+        self.assertNotIn("switching_chatter", confront_leads(self.db, NOW)[0]["compound_signals"])
+        for quote in ("Ditched Foo", "moved away from Foo", "runs on 8GB", "better than Foo"):
+            self.db.execute("UPDATE community_notes SET topic=?, quote=?", (REPO, quote))
+            self.assertIn("switching_chatter", confront_leads(self.db, NOW)[0]["compound_signals"])
+
+    def test_cross_world_normalizes_aliases(self):
+        self.repo()
+        self.db.execute("DELETE FROM repo_events")
+        self.db.execute("CREATE TABLE osint_items(source,url,topic,published)")
+        for source in ("monid_reddit", "reddit_rss", "monid_x"):
+            self.db.execute("INSERT INTO osint_items VALUES (?,?,?,?)",
+                            (source, "https://example.org/" + source, REPO, NOW))
+            lead, = confront_leads(self.db, NOW)
+            if source != "monid_x":
+                self.assertNotIn("cross_world_buzz", lead["compound_signals"])
+                before = lead["substance_score"]
+        self.assertEqual(lead["source_families"], ["github", "reddit", "x"])
+        self.assertIn("cross_world_buzz", lead["compound_signals"])
+        self.assertGreater(lead["substance_score"], before + 12)
+
+    def test_list_penalty(self):
+        self.repo()
+        self.repo("https://github.com/acme/awesome-atlas")
+        tool, links = confront_leads(self.db, NOW)
+        self.assertEqual(tool["topic"], REPO)
+        self.assertEqual(tool["substance_score"] - links["substance_score"], 18)

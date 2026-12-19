@@ -18,6 +18,13 @@ LAB_FEEDS = {
     "deepmind": "https://deepmind.google/blog/rss.xml",
     "ollama": "https://ollama.com/blog/rss.xml",
 }
+ENGINEER_FEEDS = {
+    "simonwillison": "https://simonwillison.net/atom/everything/",
+    "interconnects": "https://www.interconnects.ai/feed",
+    "ahead_of_ai": "https://magazine.sebastianraschka.com/feed",
+    "latent_space": "https://www.latent.space/feed",
+    "anthropic_eng": "https://www.anthropic.com/engineering/rss.xml",
+}
 HN = "https://news.ycombinator.com/item?id="
 
 
@@ -84,7 +91,7 @@ def _xml_feeds(now, source, feeds, limit):
                     "published": _stamp(date, now), "first_seen": now,
                     "meta": {"external_urls": links, "code_urls": code},
                 })
-        except sources.ERRORS as exc:
+        except Exception as exc:  # Keep the remaining feeds independent.
             errors.append(f"{name}: {exc}")
     return rows, "; ".join(errors) or None
 
@@ -101,6 +108,87 @@ def fetch_ai_lab_feeds(now, feeds=None, limit_per_feed=8):
     if isinstance(feeds, dict):
         feeds = feeds.items()
     return _xml_feeds(now, "ai_labs", feeds, limit_per_feed)
+
+
+def fetch_engineer_blogs(now, feeds=None, limit_per_feed=6):
+    if feeds is None:
+        feeds = ENGINEER_FEEDS
+    if isinstance(feeds, dict):
+        feeds = feeds.items()
+    return _xml_feeds(now, "engineer_blogs", feeds, limit_per_feed)
+
+
+def fetch_hf_trending_models_spaces(now, limit=25):
+    errors = []
+    for endpoint in (
+        f"https://huggingface.co/api/trending?limit={limit}",
+        f"https://huggingface.co/api/models?sort=trendingScore&direction=-1&limit={limit}",
+    ):
+        try:
+            data = json.loads(_get(endpoint))
+            items = data.get("recentlyTrending") if isinstance(data, dict) else data
+            if not isinstance(items, list):
+                raise TypeError("Expected trending list")
+            rows = []
+            for item in items[:limit]:
+                if not isinstance(item, dict):
+                    continue
+                repo = item.get("repoData") or item
+                if not isinstance(repo, dict):
+                    continue
+                kind = item.get("repoType") or item.get("type") or repo.get("type") or "model"
+                name = repo.get("modelId") or repo.get("id")
+                if not isinstance(name, str) or "/" not in name:
+                    name = repo.get("name") or name
+                if kind not in ("model", "space") or not isinstance(name, str) or not name:
+                    continue
+                prefix = "spaces/" if kind == "space" else ""
+                url = "https://huggingface.co/" + prefix + name.removeprefix(prefix)
+                likes, downloads = repo.get("likes", 0), repo.get("downloads", 0)
+                tag = repo.get("pipeline_tag") or repo.get("pipelineTag") or ""
+                date = (repo.get("createdAt") or repo.get("lastModified")
+                        or repo.get("publishedAt") or item.get("publishedAt"))
+                rows.append({
+                    "url": url, "topic": url, "source": "hf_trending", "category": kind,
+                    "title": repo.get("title") or name,
+                    "summary": f"{likes} likes · {downloads} downloads · {tag}".rstrip(" ·"),
+                    "published": _stamp(date, now), "first_seen": now,
+                    "meta": {"likes": likes, "downloads": downloads, "pipeline_tag": tag},
+                })
+            if rows or not items:
+                return rows, None
+            errors.append("No usable trending models or spaces")
+        except sources.ERRORS as exc:
+            errors.append(str(exc) or type(exc).__name__)
+    return [], "; ".join(errors)
+
+
+def fetch_lobsters_ai(now, limit=25):
+    rows = []
+    try:
+        items = json.loads(_get("https://lobste.rs/t/ai.json"))
+        if not isinstance(items, list):
+            raise TypeError("Expected Lobsters list")
+        for item in items[:limit]:
+            if not isinstance(item, dict):
+                continue
+            comments = item.get("comments_url")
+            topic = item.get("url") or comments
+            if not topic or not item.get("title"):
+                continue
+            tags = ", ".join(item.get("tags") or [])
+            score, count = item.get("score", 0), item.get("comment_count", 0)
+            rows.append({
+                # Separate discussion identity from the project it links to.
+                "url": comments or topic, "topic": topic, "source": "lobsters",
+                "category": "ai", "title": item["title"],
+                "summary": f"{tags} · score {score} · {count} comments",
+                "published": _stamp(item.get("created_at"), now), "first_seen": now,
+                "meta": {"comments_url": comments},
+            })
+        return rows, None
+    except sources.ERRORS as exc:
+        return rows, str(exc) or type(exc).__name__
 
 
 def fetch_hf_daily_papers(now, limit=25):
@@ -196,6 +284,9 @@ def collect_extended(db, now=None):
         ("hf_papers", fetch_hf_daily_papers),
         ("ai_labs", fetch_ai_lab_feeds),
         ("hn_comments", fetch_hn_comments),
+        ("hf_trending", fetch_hf_trending_models_spaces),
+        ("lobsters", fetch_lobsters_ai),
+        ("engineer_blogs", fetch_engineer_blogs),
     ):
         try:
             rows, error = fetch(db, now) if source == "hn_comments" else fetch(now)
