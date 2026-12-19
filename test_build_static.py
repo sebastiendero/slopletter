@@ -32,7 +32,7 @@ class StaticBuildTests(unittest.TestCase):
 
             # Base path rewriting applied to HTML links
             en_home = (out / "en" / "index.html").read_text(encoding="utf-8")
-            self.assertIn('href="/slopletter/static/site.css"', en_home)
+            self.assertIn('href="/slopletter/static/site.css?v=', en_home)
             self.assertIn('href="/slopletter/en/agents"', en_home)
 
             # JSON APIs exported cleanly

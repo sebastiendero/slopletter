@@ -1,4 +1,4 @@
-import os, json, sqlite3, time, secrets, re, unicodedata
+import os, json, sqlite3, time, secrets, re, unicodedata, hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -25,6 +25,18 @@ import traffic
 
 ROOT = Path(__file__).resolve().parent
 DATABASE = Path("/tmp/letter.db") if os.getenv("VERCEL") else (ROOT / "data" / "letter.db")
+
+
+def _asset_version():
+    h = hashlib.sha256()
+    for name in ("site.css", "site.js"):
+        p = ROOT / "static" / name
+        if p.is_file():
+            h.update(p.read_bytes())
+    return h.hexdigest()[:10]
+
+
+ASSET_V = _asset_version()
 
 
 def scout_db_path():
@@ -236,7 +248,11 @@ def create(path=DATABASE, editor=False):
             and not re.match(r"^/(?:fr|en)/(?:pending|confirm/|unsubscribe/)", request.path)
         )
         if request.endpoint == "static":
-            cache_control = "public, max-age=3600" if os.getenv("VERCEL") else "no-cache"
+            cache_control = (
+                "public, max-age=31536000, immutable"
+                if (os.getenv("VERCEL") and request.args.get("v"))
+                else "no-cache"
+            )
         elif is_public_cacheable:
             cache_control = res.headers.get(
                 "Cache-Control",
@@ -294,6 +310,7 @@ def create(path=DATABASE, editor=False):
             cats=CATEGORIES,
             levels=LEVELS,
             editor=editor,
+            asset_v=ASSET_V,
             analytics=dict(
                 vercel=bool(os.getenv("VERCEL")),
                 plausible_domain=os.getenv("PLAUSIBLE_DOMAIN", "").strip(),

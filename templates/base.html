@@ -6,9 +6,9 @@
 <meta property="og:description" content="{{story.summary if story else t('Le brief IA quotidien à 6h, par mail et MCP.','The daily 6 AM AI briefing, via email and MCP.')}}">
 <meta property="og:type" content="{{'article' if story else 'website'}}">
 {% if og_image %}<meta property="og:image" content="{{og_image}}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{{og_image}}">{% endif %}
-<link rel="icon" href="/static/logo.svg"><link rel="stylesheet" href="/static/site.css"><link rel="alternate" type="application/rss+xml" href="{{base}}/feed.xml"><link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt">
+<link rel="icon" href="/static/logo.svg"><link rel="stylesheet" href="/static/site.css?v={{asset_v}}"><link rel="alternate" type="application/rss+xml" href="{{base}}/feed.xml"><link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt">
 {% if jsonld %}<script type="application/ld+json">{{jsonld|tojson}}</script>{% endif %}
-<script defer src="/static/site.js"></script>
+<script defer src="/static/site.js?v={{asset_v}}"></script>
 {% if analytics and analytics.vercel %}<script defer src="/_vercel/insights/script.js"></script><script defer src="/_vercel/speed-insights/script.js"></script>{% endif %}
 {% if analytics and analytics.plausible_domain %}<script defer data-domain="{{analytics.plausible_domain}}" src="https://plausible.io/js/script.js"></script>{% endif %}
 {% if analytics and analytics.umami_src and analytics.umami_id %}<script defer src="{{analytics.umami_src}}" data-website-id="{{analytics.umami_id}}"></script>{% endif %}
